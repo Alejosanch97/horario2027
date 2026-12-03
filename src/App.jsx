@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ESCUELA } from './data/horario.js'
 import { VistaGrados, VistaDocentes, VistaPatios, VistaGeneral } from './components/Vistas.jsx'
 import Imprimir from './components/Imprimir.jsx'
+import VistaPadres from './components/Padres.jsx'
 import Escudo from './components/Escudo.jsx'
 
 const TABS = [
@@ -12,20 +13,25 @@ const TABS = [
   { id: 'imprimir', label: 'Imprimir', C: Imprimir },
 ]
 
-const desdeHash = () => {
-  const h = window.location.hash.replace('#', '')
-  return TABS.some((t) => t.id === h) ? h : 'grados'
+const CLAVE = ESCUELA.claveCoordinacion
+
+// #coordinacion-crear27/docentes → vista completa · cualquier otra cosa → familias
+const leerRuta = () => {
+  const h = decodeURIComponent(window.location.hash.replace('#', ''))
+  const [clave, tab] = h.split('/')
+  if (clave !== CLAVE) return { admin: false, tab: null }
+  return { admin: true, tab: TABS.some((t) => t.id === tab) ? tab : 'grados' }
 }
 
 export default function App() {
-  const [tab, setTab] = useState(desdeHash)
+  const [ruta, setRuta] = useState(leerRuta)
   useEffect(() => {
-    const f = () => setTab(desdeHash())
+    const f = () => setRuta(leerRuta())
     window.addEventListener('hashchange', f)
     return () => window.removeEventListener('hashchange', f)
   }, [])
-  const ir = (id) => { window.location.hash = id; setTab(id) }
-  const Actual = TABS.find((t) => t.id === tab).C
+  const ir = (id) => { window.location.hash = `${CLAVE}/${id}` }
+  const Actual = ruta.admin ? TABS.find((t) => t.id === ruta.tab).C : VistaPadres
 
   return (
     <div className="app">
@@ -37,13 +43,17 @@ export default function App() {
             <h1>Horario escolar <span>{ESCUELA.anio}</span></h1>
           </div>
         </div>
-        <nav className="tabs" aria-label="Secciones">
-          {TABS.map((t) => (
-            <button key={t.id} className={`tab${tab === t.id ? ' on' : ''}`} onClick={() => ir(t.id)}>
-              {t.label}
-            </button>
-          ))}
-        </nav>
+        {ruta.admin ? (
+          <nav className="tabs" aria-label="Secciones">
+            {TABS.map((t) => (
+              <button key={t.id} className={`tab${ruta.tab === t.id ? ' on' : ''}`} onClick={() => ir(t.id)}>
+                {t.label}
+              </button>
+            ))}
+          </nav>
+        ) : (
+          <p className="top-familias">Consulta e impresión para familias</p>
+        )}
       </header>
       <main className="contenido"><Actual /></main>
     </div>

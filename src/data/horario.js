@@ -6,7 +6,11 @@
 export const ESCUELA = {
   nombre: 'Colegio Bilingüe Integral CREAR',
   anio: 2027,
-  // El escudo se guarda en public/escudo.jpg; este enlace es el respaldo.
+  // Clave de la vista completa (docentes, patios, espacios, imprimir todo).
+  // La vista de coordinación se abre en: tu-sitio/#coordinacion-crear27
+  // Cualquier otra dirección muestra la vista para familias.
+  claveCoordinacion: 'coordinacion-crear27',
+  // Respaldo en línea del escudo (el principal es src/assets/img/crear.png).
   escudoUrl: 'https://i.pinimg.com/736x/db/1e/03/db1e03964f0c50df7b69c3aa10bba738.jpg',
 }
 

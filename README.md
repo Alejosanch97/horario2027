@@ -10,6 +10,10 @@ npm run check    # horas por docente, colores, cruces, almuerzos y patios
 npm run build    # genera /dist para Netlify o Vercel
 ```
 
+## Enlaces
+- **Familias** (el que compartes): `https://tu-sitio/` — solo horarios por grado e impresión. Enlace directo a un grado: `https://tu-sitio/#sexto`.
+- **Coordinación** (solo para ti): `https://tu-sitio/#coordinacion-crear27` — docentes, patios, espacios e impresión completa. La clave se cambia en `ESCUELA.claveCoordinacion`.
+
 ## Dónde se edita
 Todo está en `src/data/horario.js`:
 - `HORARIO`: las 8 lecciones de cada día por grado (mismo orden que aSc).

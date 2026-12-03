@@ -48,11 +48,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .marca-escudo { width: 58px; height: 58px; object-fit: contain; transform: scale(1.5); }
 .hoja-escudo {
   grid-area: escudo;
-  width: 90px;            /* ← tamaño en la hoja */
+  width: 90px;
   height: 90px;
   align-self: center;
   object-fit: contain;
-  transform: scale(1.5);  /* ← acerca el escudo (tu PNG tiene espacio vacío alrededor) */
+  transform: scale(1.5);
   margin: 0 14px 0 4px;
 }
 .leyenda-materias { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: column; grid-template-rows: repeat(var(--filas), auto); }
@@ -376,6 +376,99 @@ tr.otro-descansa .hora { background: linear-gradient(90deg, rgba(184,80,46,.08),
 .tinta-ahorro .pausa-descanso td { background: repeating-linear-gradient(-45deg, #f1ece4 0 9px, #fff 9px 18px); border-color: var(--line); }
 .tinta-ahorro .hoja-head::after { height: 3px; }
 
+
+/* ── Vista para familias ────────────────────────────────────── */
+.top-familias { margin: 0; font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.panel-padres {
+  display: grid; grid-template-columns: 1fr auto auto; align-items: end; gap: 14px 24px;
+  background: var(--card); border: 1.5px solid var(--ink); border-radius: 16px; padding: 16px 20px; margin-bottom: 18px;
+}
+.panel-padres .pp-ayuda { grid-column: 1 / -1; }
+.pp-chip.quitar span { margin-left: 4px; opacity: .7; }
+.pp-select { font: inherit; font-size: 13.5px; font-weight: 600; padding: 5px 10px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); }
+.solo-impresion { display: none; }
+.vista-padres .tag-salon { display: none; }
+@media (max-width: 900px) { .panel-padres { grid-template-columns: 1fr; } }
+
+/* ── Hojas pequeñas: media carta y cuarto de carta ──────────── */
+.pp-tam { position: relative; padding-left: 62px; min-height: 66px; justify-content: center; }
+.pp-ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 34px; height: 26px; border: 1.5px solid currentColor; border-radius: 3px; display: grid; gap: 2px; padding: 2px; opacity: .8; }
+.pp-ico i { background: currentColor; opacity: .35; border-radius: 1px; }
+.ico-carta i:not(:first-child) { display: none; }
+.ico-media { width: 24px; height: 32px; grid-template-rows: 1fr 1fr; }
+.ico-media i:nth-child(n+3) { display: none; }
+.ico-cuarto { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.btn-imprimir small { font-family: var(--f-body); font-weight: 600; font-size: 13px; opacity: .85; }
+
+.hojas-media, .hojas-cuarto { gap: 22px; }
+.pliego {
+  background: #fff; box-shadow: 0 1px 0 var(--line), 0 18px 40px -20px rgba(31,42,68,.35);
+  display: grid; flex: none; overflow: hidden;
+}
+.pliego-media { width: 215.9mm; height: 279.4mm; grid-template-rows: 1fr 1fr; }
+.pliego-cuarto { width: 279.4mm; height: 215.9mm; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+
+.mini {
+  --fs: 8pt; --fila: 10mm; --pausa: 5mm;
+  position: relative; min-width: 0; min-height: 0; overflow: hidden;
+  padding: 6mm 7mm; display: flex; flex-direction: column; gap: 2mm;
+  background: #fffdf9; color: var(--ink);
+  outline: .3mm dashed #b9ae9a; outline-offset: -.15mm;   /* línea de corte */
+}
+.pliego-cuarto .mini { --fs: 6.2pt; --fila: 7.4mm; --pausa: 3.2mm; padding: 5mm 5.5mm 4.5mm; gap: 1.4mm; }
+.mini-vacia { background: transparent; }
+.pliego-media .mini-grado { --fs: 8.8pt; --fila: 11.4mm; --pausa: 5.6mm; }
+.pliego-cuarto .mini-grado { --fila: 8.2mm; --pausa: 3.6mm; }
+
+.mini-head {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0 3mm;
+  padding-bottom: 1.4mm; border-bottom: .5mm solid var(--ink); position: relative;
+}
+.mini-head::after { content: ''; position: absolute; left: 0; bottom: -.5mm; width: 22mm; height: 1.1mm; background: var(--dc); }
+.mini-escudo { width: 11mm; height: 11mm; object-fit: contain; transform: scale(1.5); }
+.pliego-cuarto .mini-escudo { width: 8.5mm; height: 8.5mm; }
+.mini-escuela { display: block; font-size: calc(var(--fs) * .8); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.mini-head h4 { margin: 0; font-family: var(--f-display); font-weight: 800; font-size: calc(var(--fs) * 2.1); letter-spacing: -0.02em; line-height: 1; }
+.mini-head h4 small { font-family: var(--f-mono); font-weight: 400; font-size: calc(var(--fs) * .72); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); vertical-align: middle; margin-right: 1.5mm; }
+.mini-sub { font-family: var(--f-mono); font-size: calc(var(--fs) * .8); color: var(--ink-2); text-align: right; max-width: 62mm; line-height: 1.25; }
+.pliego-cuarto .mini-sub { max-width: 46mm; }
+
+.mini-tabla { flex: 1; min-height: 0; }
+.mini .horario {
+  min-width: 0; width: 100%; border-spacing: .5mm; border-width: .3mm; border-radius: 2mm;
+  font-size: var(--fs);
+}
+.mini .horario thead th { font-size: calc(var(--fs) * 1.05); padding: .6mm 1mm; border-bottom-width: .3mm; }
+.mini .esquina { width: 11mm; }
+.mini .hora { padding: .4mm .8mm; }
+.mini .hora-t { font-size: calc(var(--fs) * .95); }
+.mini .hora-f, .mini .hora-n, .mini .hora-nota { display: none; }
+.mini tr.otro-descansa .hora { background: none; }
+.mini .horario td { height: var(--fila); }
+.mini .clase { min-height: 0; padding: .5mm 1.2mm; border-radius: 1.2mm; gap: 0; box-shadow: none; }
+.mini .clase-m { font-size: var(--fs); line-height: 1.08; }
+.mini .clase-doc .clase-m { font-size: calc(var(--fs) * .9); font-weight: 600; }
+.mini .clase-g { font-size: calc(var(--fs) * 1.35); }
+.mini .clase-d { font-size: calc(var(--fs) * .8); }
+.mini .clase-x { display: none; }
+.mini .clase-tag { font-size: calc(var(--fs) * .62); padding: 0 1mm; margin-top: .3mm; gap: .5mm; }
+.mini .clase-tag svg { width: calc(var(--fs) * .7); height: calc(var(--fs) * .7); }
+.mini .pausa td { height: var(--pausa); padding: 0 2mm; border-radius: 1.2mm; border-width: .25mm; }
+.mini .pausa .hora-t { font-size: calc(var(--fs) * .8); }
+.mini .pausa-t { font-size: calc(var(--fs) * .85); }
+.mini .pausa-s { font-size: calc(var(--fs) * .75); }
+.mini .break span, .mini .almuerzo-doc span { font-size: calc(var(--fs) * .8); }
+.mini .libre span { font-size: calc(var(--fs) * .7); }
+.mini .horario td.break, .mini .horario td.almuerzo-doc, .mini .horario td.libre, .mini .horario td.vacia { border-radius: 1.2mm; }
+.mini .rec-fuera { font-size: calc(var(--fs) * .65); margin-top: .3mm; }
+.mini .horario-recurso .clase-g { font-size: var(--fs); }
+.mini .horario-recurso .rec-linea .clase-m { font-size: calc(var(--fs) * .85); }
+.mini .horario-recurso .rec-linea .clase-d { display: none; }
+.mini .cruce-t { font-size: calc(var(--fs) * .7); }
+
+@page pliego-vertical { size: letter portrait; margin: 0; }
+@page pliego-horizontal { size: letter landscape; margin: 0; }
+
 /* ── Responsive ─────────────────────────────────────────────── */
 @media (max-width: 860px) {
   .leyenda-materias { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; grid-template-rows: none; }
@@ -404,6 +497,11 @@ tr.otro-descansa .hora { background: linear-gradient(90deg, rgba(184,80,46,.08),
     break-after: page; page-break-after: always; break-inside: avoid;
   }
   .hoja:last-child { break-after: auto; page-break-after: auto; }
+  .pliego { box-shadow: none; break-after: page; page-break-after: always; break-inside: avoid; }
+  .pliego:last-child { break-after: auto; page-break-after: auto; }
+  .pliego-media { page: pliego-vertical; }
+  .pliego-cuarto { page: pliego-horizontal; }
+  .solo-impresion { display: block; }
   .tabla-wrap { overflow: visible; }
   /* Si alguien imprime desde otra pestaña, que salga limpio igual */
   .vista:not(.vista-print) .tabla-wrap { break-inside: avoid; }

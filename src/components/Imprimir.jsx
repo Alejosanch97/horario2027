@@ -35,7 +35,7 @@ function Hoja({ seccion, titulo, sub, color, etiqueta, datos, children, pie }) {
   )
 }
 
-function HojaGrado({ id }) {
+export function HojaGrado({ id }) {
   const grupo = grupoDe(id)
   return (
     <Hoja
@@ -131,6 +131,51 @@ function HojaSabana({ sec }) {
   )
 }
 
+/* ── Hojas pequeñas: media carta (2 por hoja) y cuarto de carta (4 por hoja) ── */
+export function Mini({ item }) {
+  let etq, titulo, sub, color, tabla
+  if (item.k === 'grado') {
+    const g = grupoDe(item.id)
+    etq = `${SECCION[GRADO[item.id].seccion].nombre} · Grado`
+    titulo = GRADO[item.id].nombre
+    sub = `Descanso ${rango(FRANJA[g.descanso])} · Almuerzo ${rango(FRANJA[g.almuerzo])} · Salida ${franjaDe(g, 'f10').fin}`
+    tabla = <HorarioGrado gradoId={item.id} />
+  } else if (item.k === 'doc') {
+    const r = resumenDocente(item.id)
+    etq = 'Docente'
+    titulo = DOCENTES[item.id].nombre
+    color = DOCENTES[item.id].color
+    sub = `${r.titular} lecciones · Break ${r.breaks} · Disponibles ${r.disponibles}`
+    tabla = <HorarioDocente docenteId={item.id} />
+  } else {
+    const r = RECURSOS[item.id]
+    etq = 'Espacio'
+    titulo = r.nombre
+    color = r.color
+    sub = r.area
+    tabla = <HorarioRecurso recursoId={item.id} />
+  }
+  return (
+    <article className={`mini mini-${item.k}`} style={{ '--dc': color || 'var(--ink)' }}>
+      <header className="mini-head">
+        <Escudo className="mini-escudo" />
+        <div className="mini-tit">
+          <span className="mini-escuela">{ESCUELA.nombre} · {ESCUELA.anio}</span>
+          <h4><small>{etq}</small> {titulo}</h4>
+        </div>
+        <span className="mini-sub">{sub}</span>
+      </header>
+      <div className="mini-tabla">{tabla}</div>
+    </article>
+  )
+}
+
+const TAMANOS = [
+  { id: 'carta', label: 'Carta completa', desc: '1 horario por hoja, con leyenda', porHoja: 1 },
+  { id: 'media', label: 'Media carta', desc: '2 por hoja · para recortar', porHoja: 2 },
+  { id: 'cuarto', label: 'Cuarto de carta', desc: '4 por hoja · para tener a la vista', porHoja: 4 },
+]
+
 const TIPOS = [
   { id: 'grados', label: 'Grados', desc: 'Una hoja por grado' },
   { id: 'docentes', label: 'Docentes', desc: 'Una hoja por docente' },
@@ -145,6 +190,8 @@ export default function Imprimir() {
   const [tipo, setTipo] = useState('grados')
   const [sel, setSel] = useState('todos')
   const [tintaModo, setTinta] = useState('color')
+  const [tamano, setTamano] = useState('carta')
+  const porHoja = TAMANOS.find((t) => t.id === tamano).porHoja
 
   const cambiarTipo = (t) => { setTipo(t); setSel('todos') }
   const esSeccion = SECCIONES.some((s) => s.id === sel)
@@ -163,11 +210,33 @@ export default function Imprimir() {
     if (tipo === 'espacios') recursos = [sel]
   }
 
-  const hojas = []
-  if (tipo === 'sabana' || tipo === 'todo') secciones.forEach((s) => hojas.push(<HojaSabana key={`sab-${s}`} sec={s} />))
-  if (tipo === 'grados' || tipo === 'todo') grados.forEach((g) => hojas.push(<HojaGrado key={g} id={g} />))
-  if (tipo === 'docentes' || tipo === 'todo') docentes.forEach((d) => hojas.push(<HojaDocente key={d} id={d} />))
-  if ((tipo === 'espacios' || tipo === 'todo') && !esSeccion) recursos.forEach((r) => hojas.push(<HojaRecurso key={`rec-${r}`} id={r} />))
+  // Lista de horarios a imprimir (las sábanas solo salen en carta completa)
+  const items = []
+  if ((tipo === 'sabana' || tipo === 'todo') && porHoja === 1) secciones.forEach((x) => items.push({ k: 'sab', id: x }))
+  if (tipo === 'grados' || tipo === 'todo') grados.forEach((x) => items.push({ k: 'grado', id: x }))
+  if (tipo === 'docentes' || tipo === 'todo') docentes.forEach((x) => items.push({ k: 'doc', id: x }))
+  if ((tipo === 'espacios' || tipo === 'todo') && !esSeccion) recursos.forEach((x) => items.push({ k: 'rec', id: x }))
+
+  let hojas = []
+  if (porHoja === 1) {
+    hojas = items.map((it) =>
+      it.k === 'sab' ? <HojaSabana key={`sab-${it.id}`} sec={it.id} />
+      : it.k === 'grado' ? <HojaGrado key={it.id} id={it.id} />
+      : it.k === 'doc' ? <HojaDocente key={it.id} id={it.id} />
+      : <HojaRecurso key={`rec-${it.id}`} id={it.id} />,
+    )
+  } else {
+    for (let i = 0; i < items.length; i += porHoja) {
+      const grupo = items.slice(i, i + porHoja)
+      hojas.push(
+        <section key={i} className={`pliego pliego-${tamano}`}>
+          {grupo.map((it) => <Mini key={`${it.k}-${it.id}`} item={it} />)}
+          {Array.from({ length: porHoja - grupo.length }, (_, j) => <div key={`v${j}`} className="mini mini-vacia" />)}
+        </section>,
+      )
+    }
+  }
+  const sinSabanas = porHoja > 1 && (tipo === 'sabana' || tipo === 'todo')
 
   const individuales =
     tipo === 'grados' ? GRADOS.map((g) => [g.id, g.corto])
@@ -204,6 +273,20 @@ export default function Imprimir() {
           </div>
         </div>
 
+        <div className="pp-bloque">
+          <p className="kicker">Tamaño</p>
+          <div className="pp-tipos">
+            {TAMANOS.map((t) => (
+              <button key={t.id} className={`pp-tipo pp-tam${tamano === t.id ? ' on' : ''}`} onClick={() => setTamano(t.id)}>
+                <span className={`pp-ico ico-${t.id}`} aria-hidden="true"><i /><i /><i /><i /></span>
+                <strong>{t.label}</strong>
+                <span>{t.desc}</span>
+              </button>
+            ))}
+          </div>
+          {sinSabanas && <p className="pp-ayuda">Las sábanas generales solo se imprimen en carta completa (no caben en tamaño pequeño).</p>}
+        </div>
+
         <div className="pp-bloque pp-fila">
           <div>
             <p className="kicker">Tinta</p>
@@ -214,15 +297,17 @@ export default function Imprimir() {
           </div>
           <button className="btn-imprimir" onClick={() => window.print()}>
             Imprimir {hojas.length} {hojas.length === 1 ? 'hoja' : 'hojas'}
+            {porHoja > 1 && <small> · {items.length} horarios</small>}
           </button>
         </div>
         <p className="pp-ayuda">
-          Hoja carta horizontal. En el cuadro de impresión activa “Gráficos de fondo” para que salgan los colores,
-          o elige “Guardar como PDF” para compartirlo.
+          {tamano === 'media' ? 'Hoja carta vertical con 2 horarios.' : tamano === 'cuarto' ? 'Hoja carta horizontal con 4 horarios.' : 'Hoja carta horizontal.'}{' '}
+          En el cuadro de impresión activa “Gráficos de fondo”, desactiva “Encabezados y pies de página” y deja márgenes “Predeterminados”.
+          {porHoja > 1 && ' Recorta por las líneas punteadas.'}
         </p>
       </div>
 
-      <div className={`hojas tinta-${tintaModo}`}>{hojas}</div>
+      <div className={`hojas tinta-${tintaModo} hojas-${tamano}`}>{hojas}</div>
     </section>
   )
 }
