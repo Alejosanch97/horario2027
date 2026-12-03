@@ -1,19 +1,21 @@
 import { useState } from 'react'
-import { DOCENTES, GRADOS, ESCUELA, GRUPOS } from '../data/horario.js'
-import { resumenDocente, grupoDe, rango, FRANJA, GRADO, sesionesDeGrado } from '../lib/horario.js'
-import { HorarioGrado, HorarioDocente } from './Tablas.jsx'
-import { LeyendaGrado, Sabana } from './Vistas.jsx'
+import { DOCENTES, GRADOS, ESCUELA, GRUPOS, SECCIONES, RECURSOS } from '../data/horario.js'
+import {
+  resumenDocente, grupoDe, rango, franjaDe, usoRecurso, FRANJA, GRADO, SECCION, sesionesDeGrado,
+} from '../lib/horario.js'
+import { HorarioGrado, HorarioDocente, HorarioRecurso } from './Tablas.jsx'
+import { LeyendaGrado, Sabana, docentesDeSeccion } from './Vistas.jsx'
 
 const fecha = () =>
   new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })
 
-function Hoja({ titulo, sub, color, etiqueta, datos, children, pie }) {
+function Hoja({ seccion, titulo, sub, color, etiqueta, datos, children, pie }) {
   return (
     <article className="hoja" style={{ '--dc': color || 'var(--ink)' }}>
       <header className="hoja-head">
         <div className="hoja-marca">
           <span className="hoja-escuela">{ESCUELA.nombre}</span>
-          <span className="hoja-seccion">{ESCUELA.seccion} · Horario {ESCUELA.anio}</span>
+          <span className="hoja-seccion">{seccion} · Horario {ESCUELA.anio}</span>
         </div>
         <div className="hoja-titulo">
           <span className="hoja-etq">{etiqueta}</span>
@@ -39,12 +41,14 @@ function HojaGrado({ id }) {
   const grupo = grupoDe(id)
   return (
     <Hoja
+      seccion={SECCION[GRADO[id].seccion].nombre}
       etiqueta="Grado"
       titulo={GRADO[id].nombre}
       datos={[
         ['Lecciones', sesionesDeGrado(id).length],
         ['Descanso', rango(FRANJA[grupo.descanso])],
-        ['Almuerzo', rango(FRANJA.alm)],
+        ['Almuerzo', rango(FRANJA[grupo.almuerzo])],
+        ['Salida', franjaDe(grupo, 'f10').fin],
       ]}
       pie={<LeyendaGrado gradoId={id} compacta />}
     >
@@ -58,6 +62,7 @@ function HojaDocente({ id }) {
   const r = resumenDocente(id)
   return (
     <Hoja
+      seccion={r.secciones.map((s) => SECCION[s].nombre).join(' y ')}
       etiqueta="Docente"
       titulo={d.nombre}
       sub={d.area}
@@ -66,13 +71,11 @@ function HojaDocente({ id }) {
         ['Lecciones', r.titular + (r.apoyo ? ` + ${r.apoyo} apoyo` : '')],
         ['Break', r.breaks],
         ['Disponibles', r.disponibles],
-        ['Grados', r.grados.map((x) => GRADO[x].corto).join(' ')],
       ]}
       pie={
         <p className="hoja-nota">
-          Descansos: {GRUPOS.A.nombre} {rango(FRANJA[GRUPOS.A.descanso])} · {GRUPOS.B.nombre}{' '}
-          {rango(FRANJA[GRUPOS.B.descanso])}. Break: acompañamiento del descanso. Hora disponible:
-          planeación o reemplazos.
+          Grados: {r.grados.map((x) => GRADO[x].corto).join(' ')}. Break: acompañamiento del descanso.
+          Hora disponible: planeación o reemplazos.
         </p>
       }
     >
@@ -81,24 +84,50 @@ function HojaDocente({ id }) {
   )
 }
 
-function HojaSabana() {
+function HojaRecurso({ id }) {
+  const r = RECURSOS[id]
+  const u = usoRecurso(id)
   return (
     <Hoja
-      etiqueta="General"
-      titulo="Sábana de primaria"
+      seccion="Primaria y Bachillerato"
+      etiqueta="Espacio"
+      titulo={r.nombre}
+      sub={r.area}
+      color={r.color}
       datos={[
-        [`Descanso ${GRUPOS.A.nombre}`, rango(FRANJA[GRUPOS.A.descanso])],
-        [`Descanso ${GRUPOS.B.nombre}`, rango(FRANJA[GRUPOS.B.descanso])],
+        ['Horas en uso', u.usos],
+        ...(r.prioridad.length ? [['Pasan al salón', u.desplazadas]] : []),
+        ['Libres', u.libres],
       ]}
       pie={
+        <p className="hoja-nota">
+          {r.prioridad.length ? 'Si coinciden, Richmond Platform tiene prioridad en la sala; la otra clase se dicta en su salón. ' : ''}
+          Choque: dos grupos necesitan el espacio a la misma hora.
+        </p>
+      }
+    >
+      <HorarioRecurso recursoId={id} />
+    </Hoja>
+  )
+}
+
+function HojaSabana({ sec }) {
+  const grupos = Object.values(GRUPOS).filter((g) => g.seccion === sec)
+  return (
+    <Hoja
+      seccion={SECCION[sec].nombre}
+      etiqueta="General"
+      titulo={`Sábana de ${SECCION[sec].nombre.toLowerCase()}`}
+      datos={grupos.map((g) => [`Descanso ${g.nombre}`, rango(FRANJA[g.descanso])])}
+      pie={
         <ul className="leyenda leyenda-c">
-          {Object.entries(DOCENTES).map(([id, d]) => (
-            <li key={id}><span className="punto" style={{ background: d.color }} /><strong>{d.nombre}</strong></li>
+          {docentesDeSeccion(sec).map((id) => (
+            <li key={id}><span className="punto" style={{ background: DOCENTES[id].color }} /><strong>{DOCENTES[id].nombre}</strong></li>
           ))}
         </ul>
       }
     >
-      <Sabana impresion />
+      <Sabana seccion={sec} impresion />
     </Hoja>
   )
 }
@@ -106,9 +135,12 @@ function HojaSabana() {
 const TIPOS = [
   { id: 'grados', label: 'Grados', desc: 'Una hoja por grado' },
   { id: 'docentes', label: 'Docentes', desc: 'Una hoja por docente' },
-  { id: 'sabana', label: 'Sábana general', desc: 'Todos los grados en una hoja' },
-  { id: 'todo', label: 'Paquete completo', desc: 'Sábana + grados + docentes' },
+  { id: 'espacios', label: 'Espacios', desc: 'Sala de sistemas y tablets' },
+  { id: 'sabana', label: 'Sábanas', desc: 'Una hoja por sección' },
+  { id: 'todo', label: 'Paquete completo', desc: 'Sábanas + grados + docentes + espacios' },
 ]
+
+const enSeccion = (sec) => (id) => docentesDeSeccion(sec).includes(id)
 
 export default function Imprimir() {
   const [tipo, setTipo] = useState('grados')
@@ -116,19 +148,33 @@ export default function Imprimir() {
   const [tintaModo, setTinta] = useState('color')
 
   const cambiarTipo = (t) => { setTipo(t); setSel('todos') }
+  const esSeccion = SECCIONES.some((s) => s.id === sel)
 
-  const grados = tipo === 'grados' && sel !== 'todos' ? [sel] : GRADOS.map((g) => g.id)
-  const docentes = tipo === 'docentes' && sel !== 'todos' ? [sel] : Object.keys(DOCENTES)
+  let grados = GRADOS.map((g) => g.id)
+  let docentes = Object.keys(DOCENTES)
+  let secciones = SECCIONES.map((s) => s.id)
+  let recursos = Object.keys(RECURSOS)
+  if (esSeccion) {
+    grados = grados.filter((g) => GRADO[g].seccion === sel)
+    docentes = docentes.filter(enSeccion(sel))
+    secciones = [sel]
+  } else if (sel !== 'todos') {
+    if (tipo === 'grados') grados = [sel]
+    if (tipo === 'docentes') docentes = [sel]
+    if (tipo === 'espacios') recursos = [sel]
+  }
 
   const hojas = []
-  if (tipo === 'sabana' || tipo === 'todo') hojas.push(<HojaSabana key="sab" />)
+  if (tipo === 'sabana' || tipo === 'todo') secciones.forEach((s) => hojas.push(<HojaSabana key={`sab-${s}`} sec={s} />))
   if (tipo === 'grados' || tipo === 'todo') grados.forEach((g) => hojas.push(<HojaGrado key={g} id={g} />))
   if (tipo === 'docentes' || tipo === 'todo') docentes.forEach((d) => hojas.push(<HojaDocente key={d} id={d} />))
+  if ((tipo === 'espacios' || tipo === 'todo') && !esSeccion) recursos.forEach((r) => hojas.push(<HojaRecurso key={`rec-${r}`} id={r} />))
 
-  const opciones =
-    tipo === 'grados' ? GRADOS.map((g) => [g.id, g.nombre])
+  const individuales =
+    tipo === 'grados' ? GRADOS.map((g) => [g.id, g.corto])
     : tipo === 'docentes' ? Object.entries(DOCENTES).map(([id, d]) => [id, d.nombre])
-    : null
+    : tipo === 'espacios' ? Object.entries(RECURSOS).map(([id, r]) => [id, r.nombre])
+    : []
 
   return (
     <section className="vista vista-print">
@@ -145,17 +191,19 @@ export default function Imprimir() {
           </div>
         </div>
 
-        {opciones && (
-          <div className="pp-bloque">
-            <p className="kicker">Selección</p>
-            <div className="pp-chips">
-              <button className={`pp-chip${sel === 'todos' ? ' on' : ''}`} onClick={() => setSel('todos')}>Todos</button>
-              {opciones.map(([id, n]) => (
-                <button key={id} className={`pp-chip${sel === id ? ' on' : ''}`} onClick={() => setSel(id)}>{n}</button>
-              ))}
-            </div>
+        <div className="pp-bloque">
+          <p className="kicker">Selección</p>
+          <div className="pp-chips">
+            <button className={`pp-chip${sel === 'todos' ? ' on' : ''}`} onClick={() => setSel('todos')}>Todo el colegio</button>
+            {tipo !== 'espacios' && SECCIONES.map((s) => (
+              <button key={s.id} className={`pp-chip${sel === s.id ? ' on' : ''}`} onClick={() => setSel(s.id)}>{s.nombre}</button>
+            ))}
+            {individuales.length > 0 && <span className="pp-sep" />}
+            {individuales.map(([id, n]) => (
+              <button key={id} className={`pp-chip${sel === id ? ' on' : ''}`} onClick={() => setSel(id)}>{n}</button>
+            ))}
           </div>
-        )}
+        </div>
 
         <div className="pp-bloque pp-fila">
           <div>

@@ -91,6 +91,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .chip-grado.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .chip-grado.on span { color: #c9cfdf; }
 
+/* Selector por sección */
+.selector-secciones { display: flex; flex-wrap: wrap; gap: 10px 28px; }
+.selector-sec { display: flex; flex-direction: column; gap: 6px; min-width: 0; max-width: 100%; }
+.selector-t { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--ink-3); }
+.selector-secciones .chip-grado { padding: 7px 13px 7px 10px; }
+.selector-secciones .chip-grado b { font-size: 19px; }
+
 /* ── Tabla de horario ───────────────────────────────────────── */
 .tabla-wrap { overflow-x: auto; border-radius: 14px; }
 .horario {
@@ -132,6 +139,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .tinta-ahorro .horario td.break { background: repeating-linear-gradient(-45deg, #f1ece4 0 7px, #fff 7px 14px); box-shadow: inset 0 0 0 1px var(--line); }
 .hoja .break span { font-size: 11px; }
+.horario td.almuerzo-doc {
+  background: radial-gradient(circle at 2px 2px, rgba(31,42,68,.18) 1.2px, transparent 0) 0 0 / 9px 9px, var(--paper-2);
+  border-radius: 8px; box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.almuerzo-doc span {
+  display: flex; height: 100%; align-items: center; justify-content: center;
+  font-family: var(--f-display); font-weight: 700; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2);
+}
+.hoja .almuerzo-doc span { font-size: 10px; }
 .libre span { display: flex; height: 100%; align-items: center; justify-content: center; text-align: center; font-size: 11px; color: var(--ink-3); letter-spacing: .03em; }
 
 .clase {
@@ -157,6 +173,28 @@ button { font: inherit; color: inherit; cursor: pointer; }
   outline: 2px dashed rgba(31,42,68,.55); outline-offset: -3px;
 }
 
+.clase.cruce {
+  background: repeating-linear-gradient(135deg, #fbe3df 0 8px, #fff4f1 8px 16px);
+  color: var(--bad); box-shadow: inset 0 0 0 2px var(--bad);
+}
+.cruce-t { font-family: var(--f-display); font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+.cruce .clase-d { opacity: 1; color: var(--ink); font-weight: 600; }
+.rec-linea { display: block; line-height: 1.15; }
+.horario-recurso .clase-g { font-size: 16px; }
+.horario-recurso .rec-linea .clase-m { font-size: 12.5px; font-weight: 700; }
+.horario-recurso .rec-linea .clase-d { font-size: 11px; }
+.rec-fuera {
+  display: block; margin-top: 3px; font-size: 10px; font-weight: 700; line-height: 1.2;
+  background: rgba(255,255,255,.55); color: #1b1f2a; border-radius: 5px; padding: 1px 5px; align-self: flex-start;
+}
+.hoja .horario-recurso .clase-g { font-size: 13px; }
+.hoja .horario-recurso .rec-linea .clase-m { font-size: 10.5px; }
+.hoja .rec-fuera { font-size: 8.5px; }
+.doc-sep { margin: 10px 10px 2px; font-family: var(--f-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .12em; color: var(--ink-3); }
+.doc-item.rec .doc-sw { border-radius: 50%; }
+.lista-cruces { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 6px; }
+.lista-cruces li { background: #fff4f1; border: 1.5px solid var(--bad); border-radius: 10px; padding: 8px 12px; font-size: 13.5px; }
+.lista-cruces strong { color: var(--bad); }
 tr.otro-descansa .hora { background: linear-gradient(90deg, rgba(184,80,46,.08), transparent); border-radius: 8px; }
 
 /* Pausas */
@@ -196,7 +234,8 @@ tr.otro-descansa .hora { background: linear-gradient(90deg, rgba(184,80,46,.08),
 .doc-item:hover { background: var(--card); border-color: var(--line); }
 .doc-item.on { background: var(--card); border-color: var(--ink); }
 .doc-sw { width: 14px; height: 14px; border-radius: 4px; background: var(--dc); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
-.doc-n { font-weight: 600; font-size: 14px; }
+.doc-n { font-weight: 600; font-size: 14px; display: flex; flex-direction: column; line-height: 1.15; }
+.doc-n small { font-family: var(--f-mono); font-weight: 400; font-size: 10px; color: var(--ink-3); }
 .doc-h { font-family: var(--f-mono); font-size: 12px; color: var(--ink-3); }
 .doc-main { min-width: 0; }
 
@@ -244,6 +283,7 @@ tr.otro-descansa .hora { background: linear-gradient(90deg, rgba(184,80,46,.08),
 .pp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .pp-chip { background: var(--paper); border: 1.5px solid var(--line); border-radius: 999px; padding: 5px 13px; font-size: 13.5px; font-weight: 600; }
 .pp-chip:hover { border-color: var(--ink); }
+.pp-sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
 .pp-chip.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .pp-fila { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px; }
 .btn-imprimir {
@@ -284,6 +324,8 @@ tr.otro-descansa .hora { background: linear-gradient(90deg, rgba(184,80,46,.08),
 .hoja .horario thead th { font-size: 13px; padding: 5px 4px; }
 .hoja .esquina { width: 78px; }
 .hoja .horario td { height: 46px; }
+.hoja .horario-docente td { height: 42px; }
+.hoja .horario-docente .clase { min-height: 42px; }
 .hoja .clase { min-height: 44px; padding: 4px 7px; border-radius: 6px; }
 .hoja .clase-m { font-size: 12.5px; }
 .hoja .clase-d { font-size: 10px; }

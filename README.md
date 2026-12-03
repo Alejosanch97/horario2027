@@ -1,22 +1,26 @@
-# Horario Primaria 2027 · CREAR
+# Horario 2027 · Colegio Bilingüe Integral CREAR
 
-Horarios de primaria por **grado**, por **docente**, sábana **general**, uso de **patios** y una sección para **imprimir** (carta horizontal, a color o ahorro de tinta).
+Horarios de **primaria y bachillerato** por grado, por docente (con sus horas en ambas secciones), sábanas generales, uso de **patios** y sección para **imprimir** (carta horizontal, a color o ahorro de tinta).
 
 ## Correr en local
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm run check    # revisa horas por docente, cruces y patios
+npm run check    # horas por docente, colores, cruces, almuerzos y patios
 npm run build    # genera /dist para Netlify o Vercel
 ```
 
 ## Dónde se edita
 Todo está en `src/data/horario.js`:
 - `HORARIO`: las 8 lecciones de cada día por grado (mismo orden que aSc).
-- `MATERIAS`: código → nombre corto, docente, color, `patio: true` si necesita patio y `apoyo` si otro profe acompaña.
-- `DOCENTES`: nombre, área y color.
-- `GRUPOS`: 1° a 3° descansan de 8:00 a 8:45 y 4° y 5° de 8:45 a 9:30. Su lección 2 cae en una franja distinta.
+- `MATERIAS`: código → nombre, docente, `patio: true` si necesita patio, `fisica: true` si no puede ir seguida de otra física.
+- `DOCENTES`: nombre, área y **color único** (todas sus materias lo heredan).
+- `GRUPOS`: descanso y almuerzo de cada grupo. Primaria 8:00 / 8:45 y almuerzo 11:45; bachillerato 9:30 / 10:15 y almuerzo 12:30, salida 15:00.
+
+## Espacios
+En **Por docente → Espacios** están la **Sala de sistemas** (Tecnología, Robótica, Digital House y Richmond Platform) y **Tablets** (Progrentis y Financial Education). Se configuran en `RECURSOS`; si dos clases caen a la vez en la sala, Richmond tiene prioridad y la otra se dicta en su salón.
 
 ## Reglas
-- Edu. Física, Yoga y Danzas usan patio. Si caen en el descanso del otro grupo → **cancha**, y el descanso queda en el **patio principal**.
-- Andrés (Música) aparece como **apoyo** en Artes solo cuando está libre en esa franja.
+- Ed. Física, Disciplina Físico Mental y Danzas usan patio. Si caen en un descanso → **cancha**, el descanso queda en el **patio principal**.
+- Un docente sin clase en el descanso de su sección tiene **break**; el resto son **horas disponibles**.
+- Andrés (Música) aparece como **apoyo** en Artes solo cuando está libre.

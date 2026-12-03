@@ -1,13 +1,17 @@
 // ─────────────────────────────────────────────────────────────
-//  DATOS DEL HORARIO DE PRIMARIA 2027
+//  DATOS DEL HORARIO 2027 · PRIMARIA Y BACHILLERATO
 //  Todo lo que se edita a mano vive en este archivo.
 // ─────────────────────────────────────────────────────────────
 
 export const ESCUELA = {
   nombre: 'Colegio Bilingüe Integral CREAR',
-  seccion: 'Primaria',
   anio: 2027,
 }
+
+export const SECCIONES = [
+  { id: 'primaria', nombre: 'Primaria' },
+  { id: 'bachillerato', nombre: 'Bachillerato' },
+]
 
 export const DIAS = [
   { id: 'lunes', nombre: 'Lunes', corto: 'Lun' },
@@ -18,45 +22,64 @@ export const DIAS = [
 ]
 
 export const GRADOS = [
-  { id: 'primero', nombre: 'Primero', corto: '1°' },
-  { id: 'segundo', nombre: 'Segundo', corto: '2°' },
-  { id: 'tercero', nombre: 'Tercero', corto: '3°' },
-  { id: 'cuarto', nombre: 'Cuarto', corto: '4°' },
-  { id: 'quinto', nombre: 'Quinto', corto: '5°' },
+  { id: 'primero', nombre: 'Primero', corto: '1°', seccion: 'primaria' },
+  { id: 'segundo', nombre: 'Segundo', corto: '2°', seccion: 'primaria' },
+  { id: 'tercero', nombre: 'Tercero', corto: '3°', seccion: 'primaria' },
+  { id: 'cuarto', nombre: 'Cuarto', corto: '4°', seccion: 'primaria' },
+  { id: 'quinto', nombre: 'Quinto', corto: '5°', seccion: 'primaria' },
+  { id: 'sexto', nombre: 'Sexto', corto: '6°', seccion: 'bachillerato' },
+  { id: 'septimo', nombre: 'Séptimo', corto: '7°', seccion: 'bachillerato' },
+  { id: 'octavo', nombre: 'Octavo', corto: '8°', seccion: 'bachillerato' },
+  { id: 'noveno', nombre: 'Noveno', corto: '9°', seccion: 'bachillerato' },
+  { id: 'decimo', nombre: 'Décimo', corto: '10°', seccion: 'bachillerato' },
+  { id: 'once', nombre: 'Once', corto: '11°', seccion: 'bachillerato' },
 ]
 
-// Franjas reales del día (las mismas del timbre en aSc).
+// Franjas reales del día para todo el colegio (45 min).
+// La última de bachillerato dura 60 min (14:00 – 15:00): ver "fin" en GRUPOS.
 export const FRANJAS = [
-  { id: 't1', inicio: '7:15', fin: '8:00' },
-  { id: 't2', inicio: '8:00', fin: '8:45' },
-  { id: 't3', inicio: '8:45', fin: '9:30' },
-  { id: 't4', inicio: '9:30', fin: '10:15' },
-  { id: 't5', inicio: '10:15', fin: '11:00' },
-  { id: 't6', inicio: '11:00', fin: '11:45' },
-  { id: 'alm', inicio: '11:45', fin: '12:30', almuerzo: true },
-  { id: 't7', inicio: '12:30', fin: '13:15' },
-  { id: 't8', inicio: '13:15', fin: '14:00' },
-  { id: 't9', inicio: '14:00', fin: '14:45' },
+  { id: 'f1', inicio: '7:15', fin: '8:00' },
+  { id: 'f2', inicio: '8:00', fin: '8:45' },
+  { id: 'f3', inicio: '8:45', fin: '9:30' },
+  { id: 'f4', inicio: '9:30', fin: '10:15' },
+  { id: 'f5', inicio: '10:15', fin: '11:00' },
+  { id: 'f6', inicio: '11:00', fin: '11:45' },
+  { id: 'f7', inicio: '11:45', fin: '12:30' },
+  { id: 'f8', inicio: '12:30', fin: '13:15' },
+  { id: 'f9', inicio: '13:15', fin: '14:00' },
+  { id: 'f10', inicio: '14:00', fin: '14:45' },
 ]
 
-// Dos grupos de descanso:
-//  · 1° a 3° descansan de 8:00 a 8:45  → su 2ª hora pasa a 8:45
-//  · 4° y 5° descansan de 8:45 a 9:30  → su 2ª hora es 8:00
-// "lecciones" dice en qué franja cae la lección 1, 2, 3 … 8 de cada grupo.
+// Grupos de descanso. "lecciones" dice en qué franja cae la lección 1 … 8.
+//  · Primaria: 1°–3° descansan 8:00–8:45 · 4°–5° descansan 8:45–9:30 · almuerzo 11:45
+//  · Bachillerato: dos descansos (9:30–10:15 y 10:15–11:00) · almuerzo 12:30
+//    6° a 8° descansan 9:30–10:15 · 9° a 11° descansan 10:15–11:00
 export const GRUPOS = {
   A: {
-    id: 'A',
-    nombre: '1° a 3°',
+    id: 'A', nombre: '1° a 3°', seccion: 'primaria',
     grados: ['primero', 'segundo', 'tercero'],
-    descanso: 't2',
-    lecciones: ['t1', 't3', 't4', 't5', 't6', 't7', 't8', 't9'],
+    descanso: 'f2', almuerzo: 'f7',
+    lecciones: ['f1', 'f3', 'f4', 'f5', 'f6', 'f8', 'f9', 'f10'],
   },
   B: {
-    id: 'B',
-    nombre: '4° y 5°',
+    id: 'B', nombre: '4° y 5°', seccion: 'primaria',
     grados: ['cuarto', 'quinto'],
-    descanso: 't3',
-    lecciones: ['t1', 't2', 't4', 't5', 't6', 't7', 't8', 't9'],
+    descanso: 'f3', almuerzo: 'f7',
+    lecciones: ['f1', 'f2', 'f4', 'f5', 'f6', 'f8', 'f9', 'f10'],
+  },
+  C: {
+    id: 'C', nombre: '6° a 8°', seccion: 'bachillerato',
+    grados: ['sexto', 'septimo', 'octavo'],
+    descanso: 'f4', almuerzo: 'f8',
+    lecciones: ['f1', 'f2', 'f3', 'f5', 'f6', 'f7', 'f9', 'f10'],
+    fin: { f10: '15:00' },
+  },
+  D: {
+    id: 'D', nombre: '9° a 11°', seccion: 'bachillerato',
+    grados: ['noveno', 'decimo', 'once'],
+    descanso: 'f5', almuerzo: 'f8',
+    lecciones: ['f1', 'f2', 'f3', 'f4', 'f6', 'f7', 'f9', 'f10'],
+    fin: { f10: '15:00' },
   },
 }
 
@@ -67,20 +90,25 @@ export const ESPACIOS = {
   cancha: 'Cancha',
 }
 
+// Un color único por docente: todas sus materias lo heredan.
 export const DOCENTES = {
   lina: { nombre: 'Lina', area: 'Math · Matemáticas · Geometría · Statistics', color: '#D9443A' },
   stefany: { nombre: 'Stefany', area: 'Lengua Castellana · Producción Escrita · Progrentis', color: '#1F8378' },
-  danna: { nombre: 'Danna', area: 'Science · Skills', color: '#2F55C4' },
-  juanpablo: { nombre: 'Juan Pablo', area: 'Physical Chemistry', color: '#8C82D9' },
+  danna: { nombre: 'Danna', area: 'Science · Skills · Social Studies', color: '#2F55C4' },
+  juanpablo: { nombre: 'Juan Pablo', area: 'Physical Chemistry · Química · Física', color: '#8C82D9' },
   carolina: { nombre: 'Carolina', area: 'English 1°–3° · Health and Nutrition · Richmond Platform', color: '#EC8B33' },
-  arnold: { nombre: 'Arnold', area: 'Tecnología', color: '#3E8B3E' },
+  arnold: { nombre: 'Arnold', area: 'Tecnología · Robótica · Digital House', color: '#3E8B3E' },
   victor: { nombre: 'Víctor', area: 'Danzas · Artes', color: '#55B9E6' },
   andres: { nombre: 'Andrés', area: 'Música · apoyo en Artes', color: '#A8C63B' },
   diego: { nombre: 'Diego', area: 'Educación Física · Disciplina Físico Mental', color: '#F2A7C3' },
-  greise: { nombre: 'Greise', area: 'English 4°–5° · Richmond Platform', color: '#C8378F' },
-  mayra: { nombre: 'Mayra', area: 'Ciencias Naturales', color: '#E9C53A' },
-  duvan: { nombre: 'Duván', area: 'Social Studies · Ethics and Religion · Garden', color: '#64368F' },
-  mariana: { nombre: 'Mariana', area: 'Garden (4° y 5°)', color: '#8C5A3C' },
+  greise: { nombre: 'Greise', area: 'English · Richmond Platform · Science', color: '#C8378F' },
+  mayra: { nombre: 'Mayra', area: 'Ciencias Naturales · Biología', color: '#E9C53A' },
+  duvan: { nombre: 'Duván', area: 'Social Studies · Ethics and Religion · Garden · Sociales · Ciencias Políticas', color: '#64368F' },
+  mariana: { nombre: 'Mariana', area: 'Garden', color: '#8C5A3C' },
+  estefany: { nombre: 'Estefany Ospina', area: 'Matemáticas · Geometría · Estadística', color: '#7CCFAB' },
+  catalina: { nombre: 'Catalina', area: 'Lengua Castellana · Producción Escrita · Filosofía · Progrentis', color: '#D7C09A' },
+  miguel: { nombre: 'Miguel', area: 'English · Exam Preparation · Richmond Platform', color: '#727B8C' },
+  luisalejandro: { nombre: 'Luis Alejandro', area: 'Financial Education · Richmond Platform', color: '#9A2C49' },
 }
 
 // corto  = lo que se ve en la celda
@@ -89,44 +117,61 @@ export const DOCENTES = {
 // fisica = no pueden quedar seguidas el mismo día (Ed. Física y Disciplina Físico Mental)
 // apoyo  = docente que acompaña cuando está libre
 export const MATERIAS = {
+  // ── Primaria ──
   MATH: { corto: 'Math', docente: 'lina' },
   MATEMATICAS: { corto: 'Matemáticas', docente: 'lina' },
   GEOMET: { corto: 'Geometría', docente: 'lina' },
   STATS: { corto: 'Statistics', docente: 'lina' },
-
   LENGUA: { corto: 'Lengua Castellana', docente: 'stefany' },
   PE: { corto: 'Producción Escrita', docente: 'stefany' },
   COMPRE: { corto: 'Progrentis', docente: 'stefany' },
-
   SCIENCE: { corto: 'Science', docente: 'danna' },
   S: { corto: 'Skills', docente: 'danna' },
-
   FISICO: { corto: 'Physical Chemistry', docente: 'juanpablo' },
-
   ENGLISH_C: { corto: 'English', docente: 'carolina' },
   HEALTH: { corto: 'Health and Nutrition', docente: 'carolina' },
   R_C: { corto: 'Richmond Platform', docente: 'carolina' },
-
   TEC: { corto: 'Tecnología', docente: 'arnold' },
-
   DANZAS: { corto: 'Danzas', docente: 'victor', patio: true },
   ARTES: { corto: 'Artes', docente: 'victor', apoyo: 'andres' },
-
   MUSICA: { corto: 'Música', docente: 'andres' },
-
   EDUFISI: { corto: 'Educación Física', docente: 'diego', patio: true, fisica: true },
   YOGA: { corto: 'Disciplina Físico Mental', docente: 'diego', patio: true, fisica: true },
-
   ENGLISH_G: { corto: 'English', docente: 'greise' },
   R_G: { corto: 'Richmond Platform', docente: 'greise' },
-
   CN: { corto: 'Ciencias Naturales', docente: 'mayra' },
-
   EAR: { corto: 'Ethics and Religion', docente: 'duvan' },
   SOCIAL: { corto: 'Social Studies', docente: 'duvan' },
   H_D: { corto: 'Garden', docente: 'duvan' },
-
   H_M: { corto: 'Garden', docente: 'mariana' },
+
+  // ── Bachillerato ──
+  B_SOC: { corto: 'Sociales', docente: 'duvan' },
+  B_CPOL: { corto: 'Ciencias Políticas', docente: 'duvan' },
+  B_MAT: { corto: 'Matemáticas', docente: 'estefany' },
+  B_GEOM: { corto: 'Geometría', docente: 'estefany' },
+  B_ESTAD: { corto: 'Estadística', docente: 'estefany' },
+  B_LENG: { corto: 'Lengua Castellana', docente: 'catalina' },
+  B_PE: { corto: 'Producción Escrita', docente: 'catalina' },
+  B_FILO: { corto: 'Filosofía', docente: 'catalina' },
+  B_PROG: { corto: 'Progrentis', docente: 'catalina' },
+  B_QUIM: { corto: 'Química', docente: 'juanpablo' },
+  B_FIS: { corto: 'Física', docente: 'juanpablo' },
+  B_ROB: { corto: 'Robótica', docente: 'arnold' },
+  B_DH: { corto: 'Digital House', docente: 'arnold' },
+  B_ING_M: { corto: 'English', docente: 'miguel' },
+  B_EP: { corto: 'Exam Preparation', docente: 'miguel' },
+  B_R_M: { corto: 'Richmond Platform', docente: 'miguel' },
+  B_DANZ: { corto: 'Danzas', docente: 'victor', patio: true },
+  B_BIO: { corto: 'Biología', docente: 'mayra' },
+  B_EF: { corto: 'Educación Física', docente: 'diego', patio: true, fisica: true },
+  B_FIN: { corto: 'Financial Education', docente: 'luisalejandro' },
+  B_R_LA: { corto: 'Richmond Platform', docente: 'luisalejandro' },
+  B_MUS: { corto: 'Música', docente: 'andres' },
+  B_SS: { corto: 'Social Studies', docente: 'danna' },
+  B_ING_G: { corto: 'English', docente: 'greise' },
+  B_SCI: { corto: 'Science', docente: 'greise' },
+  B_GARDEN: { corto: 'Garden', docente: 'mariana' },
 }
 
 // 8 lecciones por día, en orden (lección 1 … 8), igual que en aSc.
@@ -134,39 +179,105 @@ export const MATERIAS = {
 for (const m of Object.values(MATERIAS)) m.color = DOCENTES[m.docente].color
 
 export const HORARIO = {
+  // ── Primaria ──
   primero: {
-    lunes:     ['CN', 'YOGA', 'TEC', 'MATH', 'ENGLISH_C', 'SCIENCE', 'SCIENCE', 'EDUFISI'],
-    martes:    ['CN', 'CN', 'FISICO', 'COMPRE', 'R_C', 'STATS', 'LENGUA', 'LENGUA'],
-    miercoles: ['S', 'S', 'MATEMATICAS', 'MATEMATICAS', 'ARTES', 'MUSICA', 'MATH', 'MATH'],
-    jueves:    ['SOCIAL', 'SOCIAL', 'TEC', 'TEC', 'H_D', 'ENGLISH_C', 'ENGLISH_C', 'DANZAS'],
-    viernes:   ['EAR', 'GEOMET', 'ENGLISH_C', 'ENGLISH_C', 'HEALTH', 'PE', 'LENGUA', 'LENGUA'],
+    lunes:     ['S', 'S', 'TEC', 'R_C', 'EDUFISI', 'SCIENCE', 'SCIENCE', 'MATH'],
+    martes:    ['CN', 'CN', 'PE', 'LENGUA', 'LENGUA', 'MATH', 'MATH', 'HEALTH'],
+    miercoles: ['MATEMATICAS', 'MATEMATICAS', 'EAR', 'YOGA', 'MUSICA', 'ARTES', 'ENGLISH_C', 'ENGLISH_C'],
+    jueves:    ['FISICO', 'DANZAS', 'COMPRE', 'ENGLISH_C', 'ENGLISH_C', 'SOCIAL', 'SOCIAL', 'H_D'],
+    viernes:   ['TEC', 'TEC', 'STATS', 'GEOMET', 'ENGLISH_C', 'LENGUA', 'LENGUA', 'CN'],
   },
   segundo: {
-    lunes:     ['LENGUA', 'LENGUA', 'PE', 'R_C', 'CN', 'MATH', 'ENGLISH_C', 'ENGLISH_C'],
-    martes:    ['FISICO', 'COMPRE', 'CN', 'CN', 'EDUFISI', 'S', 'S', 'YOGA'],
-    miercoles: ['LENGUA', 'LENGUA', 'SCIENCE', 'SCIENCE', 'MUSICA', 'SOCIAL', 'SOCIAL', 'ARTES'],
-    jueves:    ['TEC', 'DANZAS', 'MATH', 'MATH', 'ENGLISH_C', 'STATS', 'MATEMATICAS', 'MATEMATICAS'],
-    viernes:   ['GEOMET', 'H_D', 'TEC', 'TEC', 'EAR', 'HEALTH', 'ENGLISH_C', 'ENGLISH_C'],
+    lunes:     ['TEC', 'YOGA', 'S', 'S', 'CN', 'ENGLISH_C', 'LENGUA', 'LENGUA'],
+    martes:    ['TEC', 'TEC', 'H_D', 'MATH', 'MATH', 'CN', 'CN', 'EDUFISI'],
+    miercoles: ['LENGUA', 'LENGUA', 'PE', 'R_C', 'ARTES', 'SOCIAL', 'SOCIAL', 'MUSICA'],
+    jueves:    ['MATEMATICAS', 'MATEMATICAS', 'FISICO', 'GEOMET', 'COMPRE', 'ENGLISH_C', 'ENGLISH_C', 'DANZAS'],
+    viernes:   ['HEALTH', 'STATS', 'SCIENCE', 'SCIENCE', 'EAR', 'ENGLISH_C', 'ENGLISH_C', 'MATH'],
   },
   tercero: {
-    lunes:     ['MATH', 'MATH', 'SCIENCE', 'SCIENCE', 'STATS', 'ENGLISH_C', 'CN', 'CN'],
-    martes:    ['PE', 'EDUFISI', 'COMPRE', 'YOGA', 'CN', 'FISICO', 'ENGLISH_C', 'ENGLISH_C'],
-    miercoles: ['MATEMATICAS', 'MATEMATICAS', 'MUSICA', 'R_C', 'HEALTH', 'ARTES', 'ENGLISH_C', 'ENGLISH_C'],
-    jueves:    ['S', 'S', 'EAR', 'DANZAS', 'GEOMET', 'TEC', 'LENGUA', 'LENGUA'],
-    viernes:   ['LENGUA', 'LENGUA', 'SOCIAL', 'SOCIAL', 'MATH', 'TEC', 'TEC', 'H_D'],
+    lunes:     ['LENGUA', 'LENGUA', 'MATH', 'MATH', 'HEALTH', 'CN', 'TEC', 'TEC'],
+    martes:    ['SOCIAL', 'SOCIAL', 'S', 'S', 'R_C', 'ENGLISH_C', 'ENGLISH_C', 'PE'],
+    miercoles: ['YOGA', 'MUSICA', 'ARTES', 'LENGUA', 'LENGUA', 'MATEMATICAS', 'MATEMATICAS', 'EDUFISI'],
+    jueves:    ['EAR', 'H_D', 'GEOMET', 'DANZAS', 'STATS', 'FISICO', 'COMPRE', 'ENGLISH_C'],
+    viernes:   ['CN', 'CN', 'ENGLISH_C', 'ENGLISH_C', 'MATH', 'TEC', 'SCIENCE', 'SCIENCE'],
   },
   cuarto: {
-    lunes:     ['YOGA', 'CN', 'STATS', 'EDUFISI', 'COMPRE', 'LENGUA', 'LENGUA', 'ENGLISH_G'],
-    martes:    ['TEC', 'TEC', 'S', 'S', 'MATH', 'CN', 'CN', 'FISICO'],
-    miercoles: ['ARTES', 'H_M', 'EAR', 'MUSICA', 'MATEMATICAS', 'GEOMET', 'TEC', 'TEC'],
-    jueves:    ['ENGLISH_G', 'ENGLISH_G', 'SCIENCE', 'SCIENCE', 'DANZAS', 'PE', 'SOCIAL', 'SOCIAL'],
-    viernes:   ['ENGLISH_G', 'ENGLISH_G', 'PE', 'LENGUA', 'LENGUA', 'MATH', 'MATH', 'R_G'],
+    lunes:     ['ENGLISH_G', 'ENGLISH_G', 'PE', 'LENGUA', 'LENGUA', 'STATS', 'CN', 'CN'],
+    martes:    ['MATH', 'YOGA', 'GEOMET', 'SOCIAL', 'SOCIAL', 'ENGLISH_G', 'SCIENCE', 'SCIENCE'],
+    miercoles: ['MUSICA', 'H_M', 'S', 'S', 'EDUFISI', 'TEC', 'TEC', 'ARTES'],
+    jueves:    ['DANZAS', 'COMPRE', 'EAR', 'ENGLISH_G', 'ENGLISH_G', 'MATEMATICAS', 'MATH', 'MATH'],
+    viernes:   ['LENGUA', 'LENGUA', 'TEC', 'TEC', 'PE', 'FISICO', 'CN', 'R_G'],
   },
   quinto: {
-    lunes:     ['ENGLISH_G', 'ENGLISH_G', 'CN', 'CN', 'EDUFISI', 'TEC', 'TEC', 'MATEMATICAS'],
-    martes:    ['S', 'S', 'MATH', 'MATH', 'FISICO', 'COMPRE', 'YOGA', 'CN'],
-    miercoles: ['H_M', 'MUSICA', 'ARTES', 'LENGUA', 'LENGUA', 'SCIENCE', 'SCIENCE', 'PE'],
-    jueves:    ['DANZAS', 'MATH', 'LENGUA', 'LENGUA', 'PE', 'EAR', 'R_G', 'ENGLISH_G'],
-    viernes:   ['TEC', 'TEC', 'STATS', 'ENGLISH_G', 'ENGLISH_G', 'SOCIAL', 'SOCIAL', 'GEOMET'],
+    lunes:     ['MATH', 'MATH', 'CN', 'CN', 'GEOMET', 'ENGLISH_G', 'ENGLISH_G', 'YOGA'],
+    martes:    ['SCIENCE', 'SCIENCE', 'TEC', 'TEC', 'EDUFISI', 'LENGUA', 'LENGUA', 'STATS'],
+    miercoles: ['H_M', 'ARTES', 'MATH', 'MUSICA', 'MATEMATICAS', 'LENGUA', 'LENGUA', 'ENGLISH_G'],
+    jueves:    ['ENGLISH_G', 'ENGLISH_G', 'TEC', 'TEC', 'DANZAS', 'COMPRE', 'R_G', 'PE'],
+    viernes:   ['S', 'S', 'PE', 'FISICO', 'CN', 'EAR', 'SOCIAL', 'SOCIAL'],
+  },
+
+  // ── Bachillerato ──
+  sexto: {
+    lunes:     ['B_SOC', 'B_R_LA', 'B_FIS', 'B_ING_G', 'B_ING_G', 'B_MAT', 'B_EF', 'B_LENG'],
+    martes:    ['B_ING_G', 'B_ING_G', 'B_QUIM', 'B_BIO', 'B_BIO', 'B_GEOM', 'B_ROB', 'B_ROB'],
+    miercoles: ['B_ING_G', 'B_SCI', 'B_SCI', 'B_MAT', 'B_MAT', 'B_PROG', 'B_GARDEN', 'B_ROB'],
+    jueves:    ['B_BIO', 'B_SS', 'B_SS', 'B_SOC', 'B_LENG', 'B_LENG', 'B_QUIM', 'B_QUIM'],
+    viernes:   ['B_ING_G', 'B_ING_G', 'B_PE', 'B_BIO', 'B_DANZ', 'B_ESTAD', 'B_FIN', 'B_MUS'],
+  },
+  septimo: {
+    lunes:     ['B_EF', 'B_QUIM', 'B_FIN', 'B_ING_M', 'B_MAT', 'B_FIS', 'B_PE', 'B_GEOM'],
+    martes:    ['B_ING_M', 'B_ING_M', 'B_BIO', 'B_LENG', 'B_QUIM', 'B_QUIM', 'B_SOC', 'B_PROG'],
+    miercoles: ['B_SOC', 'B_BIO', 'B_BIO', 'B_ING_M', 'B_ROB', 'B_GARDEN', 'B_ING_M', 'B_R_LA'],
+    jueves:    ['B_ING_M', 'B_ROB', 'B_MUS', 'B_SS', 'B_SS', 'B_BIO', 'B_MAT', 'B_MAT'],
+    viernes:   ['B_LENG', 'B_LENG', 'B_ING_M', 'B_DANZ', 'B_SCI', 'B_SCI', 'B_ROB', 'B_ESTAD'],
+  },
+  octavo: {
+    lunes:     ['B_QUIM', 'B_ROB', 'B_GEOM', 'B_FIS', 'B_SOC', 'B_SOC', 'B_ESTAD', 'B_FIN'],
+    martes:    ['B_PE', 'B_LENG', 'B_LENG', 'B_EF', 'B_ING_M', 'B_ING_M', 'B_SCI', 'B_SCI'],
+    miercoles: ['B_ROB', 'B_ING_M', 'B_ING_M', 'B_BIO', 'B_BIO', 'B_MAT', 'B_PROG', 'B_GARDEN'],
+    jueves:    ['B_R_LA', 'B_MAT', 'B_MAT', 'B_BIO', 'B_ING_M', 'B_ING_M', 'B_LENG', 'B_ROB'],
+    viernes:   ['B_FIS', 'B_QUIM', 'B_QUIM', 'B_MUS', 'B_SS', 'B_SS', 'B_MAT', 'B_DANZ'],
+  },
+  noveno: {
+    lunes:     ['B_R_M', 'B_SOC', 'B_SOC', 'B_EF', 'B_ROB', 'B_ROB', 'B_ING_M', 'B_ING_M'],
+    martes:    ['B_QUIM', 'B_QUIM', 'B_FIN', 'B_FIS', 'B_LENG', 'B_LENG', 'B_MAT', 'B_MAT'],
+    miercoles: ['B_SS', 'B_SS', 'B_PROG', 'B_SCI', 'B_GARDEN', 'B_FIS', 'B_QUIM', 'B_QUIM'],
+    jueves:    ['B_ROB', 'B_ING_M', 'B_ING_M', 'B_MAT', 'B_GEOM', 'B_SCI', 'B_BIO', 'B_BIO'],
+    viernes:   ['B_ING_M', 'B_ING_M', 'B_MUS', 'B_MAT', 'B_ESTAD', 'B_BIO', 'B_DANZ', 'B_PE'],
+  },
+  decimo: {
+    lunes:     ['B_MAT', 'B_MAT', 'B_FILO', 'B_CPOL', 'B_LENG', 'B_LENG', 'B_QUIM', 'B_QUIM'],
+    martes:    ['B_EF', 'B_FIN', 'B_EP', 'B_GEOM', 'B_SS', 'B_SS', 'B_ING_M', 'B_ING_M'],
+    miercoles: ['B_ING_M', 'B_QUIM', 'B_GARDEN', 'B_PROG', 'B_SCI', 'B_SCI', 'B_MAT', 'B_MAT'],
+    jueves:    ['B_ESTAD', 'B_BIO', 'B_BIO', 'B_PE', 'B_DH', 'B_DH', 'B_DANZ', 'B_LENG'],
+    viernes:   ['B_MUS', 'B_SOC', 'B_SOC', 'B_ING_M', 'B_ING_M', 'B_R_M', 'B_FIS', 'B_FIS'],
+  },
+  once: {
+    lunes:     ['B_BIO', 'B_BIO', 'B_R_M', 'B_LENG', 'B_ING_M', 'B_ING_M', 'B_SOC', 'B_SOC'],
+    martes:    ['B_MAT', 'B_MAT', 'B_ESTAD', 'B_SCI', 'B_SCI', 'B_CPOL', 'B_FIS', 'B_FIS'],
+    miercoles: ['B_QUIM', 'B_DH', 'B_DH', 'B_GARDEN', 'B_EP', 'B_EP', 'B_EF', 'B_PROG'],
+    jueves:    ['B_MUS', 'B_LENG', 'B_LENG', 'B_QUIM', 'B_QUIM', 'B_GEOM', 'B_SS', 'B_SS'],
+    viernes:   ['B_DANZ', 'B_MAT', 'B_MAT', 'B_FIN', 'B_PE', 'B_FILO', 'B_ING_M', 'B_ING_M'],
+  },
+}
+
+// Espacios compartidos que también tienen horario.
+//  · materias: qué clases usan el espacio
+//  · prioridad: si dos clases caen a la vez, estas se quedan con el espacio
+//    (las demás se dictan en su salón)
+export const RECURSOS = {
+  sistemas: {
+    nombre: 'Sala de sistemas',
+    area: 'Tecnología · Robótica · Digital House · Richmond Platform',
+    color: '#1F2A44',
+    materias: ['TEC', 'B_ROB', 'B_DH', 'R_C', 'R_G', 'B_R_M', 'B_R_LA'],
+    prioridad: ['R_C', 'R_G', 'B_R_M', 'B_R_LA'],
+  },
+  tablets: {
+    nombre: 'Tablets',
+    area: 'Progrentis · Financial Education',
+    color: '#B8502E',
+    materias: ['COMPRE', 'B_PROG', 'B_FIN'],
+    prioridad: [],
   },
 }

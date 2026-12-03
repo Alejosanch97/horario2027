@@ -35,7 +35,7 @@ export default function App() {
           </span>
           <div>
             <p className="marca-k">{ESCUELA.nombre}</p>
-            <h1>Horario {ESCUELA.seccion.toLowerCase()} <span>{ESCUELA.anio}</span></h1>
+            <h1>Horario escolar <span>{ESCUELA.anio}</span></h1>
           </div>
         </div>
         <nav className="tabs" aria-label="Secciones">

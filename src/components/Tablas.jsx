@@ -1,7 +1,7 @@
-import { DIAS, MATERIAS, DOCENTES, GRUPOS } from '../data/horario.js'
+import { DIAS, MATERIAS, DOCENTES, RECURSOS } from '../data/horario.js'
 import {
-  filasDeGrado, filasDeDocente, sesionesDeGrado, sesionesDeDocente,
-  indexar, bloques, tinta, grupoDe, grupoEnDescanso, espacioPatio, GRADO,
+  filasDeGrado, filasDeDocente, filasDeRecurso, sesionesDeGrado, sesionesDeDocente, vacioDocente,
+  usoRecurso, indexar, bloques, tinta, espacioPatio, GRADO,
 } from '../lib/horario.js'
 
 const PatioIcono = () => (
@@ -12,14 +12,14 @@ const PatioIcono = () => (
   </svg>
 )
 
-function Hora({ fila, extra }) {
+function Hora({ fila }) {
   const f = fila.franja
   return (
     <th scope="row" className="hora">
       {fila.leccion ? <span className="hora-n">{fila.leccion}</span> : null}
       <span className="hora-t">{f.inicio}</span>
       <span className="hora-f">{f.fin}</span>
-      {extra}
+      {fila.nota && <span className="hora-nota">{fila.nota}</span>}
     </th>
   )
 }
@@ -52,17 +52,16 @@ function FilaPausa({ fila, texto, sub }) {
   )
 }
 
+const Tag = ({ fid }) => (
+  <span className="clase-tag"><PatioIcono /> {espacioPatio(fid)}</span>
+)
+
 /* ── Horario de un grado ─────────────────────────────────────── */
 export function HorarioGrado({ gradoId }) {
   const filas = filasDeGrado(gradoId)
   const idx = indexar(sesionesDeGrado(gradoId))
-  const grupo = grupoDe(gradoId)
-  const otro = Object.values(GRUPOS).find((g) => g !== grupo)
   const spans = Object.fromEntries(
-    DIAS.map((d) => [
-      d.id,
-      bloques(filas, (f) => idx[d.id]?.[f.franja.id]?.[0], (s) => s.materia),
-    ]),
+    DIAS.map((d) => [d.id, bloques(filas, (f) => idx[d.id]?.[f.franja.id]?.[0], (s) => s.materia)]),
   )
 
   return (
@@ -72,15 +71,10 @@ export function HorarioGrado({ gradoId }) {
         {filas.map((fila, i) => {
           if (fila.tipo === 'descanso')
             return <FilaPausa key={i} fila={fila} texto="Descanso" sub="Patio principal" />
-          if (fila.tipo === 'almuerzo')
-            return <FilaPausa key={i} fila={fila} texto="Almuerzo" />
-          const descansaOtro = grupoEnDescanso(fila.franja.id) === otro
+          if (fila.tipo === 'almuerzo') return <FilaPausa key={i} fila={fila} texto="Almuerzo" />
           return (
-            <tr key={i} className={descansaOtro ? 'otro-descansa' : ''}>
-              <Hora
-                fila={fila}
-                extra={descansaOtro ? <span className="hora-nota">{otro.nombre} en descanso</span> : null}
-              />
+            <tr key={i} className={fila.nota ? 'otro-descansa' : ''}>
+              <Hora fila={fila} />
               {DIAS.map((d) => {
                 const sp = spans[d.id][i]
                 if (sp.skip) return null
@@ -91,11 +85,7 @@ export function HorarioGrado({ gradoId }) {
                   <td key={d.id} rowSpan={sp.span}>
                     <div className="clase" style={{ '--c': m.color, '--t': tinta(m.color) }}>
                       <span className="clase-m">{m.corto}</span>
-                      {m.patio && (
-                        <span className="clase-tag">
-                          <PatioIcono /> {espacioPatio(fila.franja.id)}
-                        </span>
-                      )}
+                      {m.patio && <Tag fid={fila.franja.id} />}
                       {sp.span > 1 && <span className="clase-x">×{sp.span}</span>}
                     </div>
                   </td>
@@ -109,11 +99,16 @@ export function HorarioGrado({ gradoId }) {
   )
 }
 
+const VACIO = {
+  break: { cls: 'break', txt: 'Break' },
+  almuerzo: { cls: 'almuerzo-doc', txt: 'Almuerzo' },
+  disponible: { cls: 'libre', txt: 'Hora disponible' },
+}
+
 /* ── Horario de un docente ──────────────────────────────────── */
 export function HorarioDocente({ docenteId }) {
-  const filas = filasDeDocente()
+  const filas = filasDeDocente(docenteId)
   const idx = indexar(sesionesDeDocente(docenteId))
-  const color = DOCENTES[docenteId].color
   const spans = Object.fromEntries(
     DIAS.map((d) => [
       d.id,
@@ -122,48 +117,105 @@ export function HorarioDocente({ docenteId }) {
   )
 
   return (
-    <table className="horario horario-docente" style={{ '--dc': color }}>
+    <table className="horario horario-docente" style={{ '--dc': DOCENTES[docenteId].color }}>
       <Cabecera />
       <tbody>
-        {filas.map((fila, i) => {
-          if (fila.tipo === 'almuerzo') return <FilaPausa key={i} fila={fila} texto="Almuerzo" />
-          return (
-            <tr key={i} className={fila.nota ? 'otro-descansa' : ''}>
-              <Hora fila={fila} extra={fila.nota ? <span className="hora-nota">{fila.nota}</span> : null} />
-              {DIAS.map((d) => {
-                const sp = spans[d.id][i]
-                if (sp.skip) return null
-                const s = idx[d.id]?.[fila.franja.id]?.[0]
-                if (!s)
-                  return fila.nota ? (
-                    <td key={d.id} className="break"><span>Break</span></td>
-                  ) : (
-                    <td key={d.id} className="libre"><span>Hora disponible</span></td>
-                  )
-                const m = MATERIAS[s.materia]
-                const apoyo = s.rol === 'apoyo'
+        {filas.map((fila, i) => (
+          <tr key={i} className={fila.nota ? 'otro-descansa' : ''}>
+            <Hora fila={fila} />
+            {DIAS.map((d) => {
+              const sp = spans[d.id][i]
+              if (sp.skip) return null
+              const s = idx[d.id]?.[fila.franja.id]?.[0]
+              if (!s) {
+                const v = VACIO[vacioDocente(docenteId, fila.franja.id)]
+                return <td key={d.id} className={v.cls}><span>{v.txt}</span></td>
+              }
+              const titulares = (idx[d.id]?.[fila.franja.id] || []).filter((x) => x.rol === 'titular')
+              if (titulares.length > 1)
                 return (
-                  <td key={d.id} rowSpan={sp.span}>
-                    <div
-                      className={`clase clase-doc${apoyo ? ' es-apoyo' : ''}`}
-                      style={{ '--c': m.color, '--t': tinta(m.color) }}
-                    >
-                      <span className="clase-g">{GRADO[s.grado].corto}</span>
-                      <span className="clase-m">{m.corto}</span>
-                      {apoyo && <span className="clase-d">Apoyo a {DOCENTES[s.titular].nombre}</span>}
-                      {m.patio && (
-                        <span className="clase-tag">
-                          <PatioIcono /> {espacioPatio(fila.franja.id)}
-                        </span>
-                      )}
-                      {sp.span > 1 && <span className="clase-x">×{sp.span}</span>}
+                  <td key={d.id}>
+                    <div className="clase cruce">
+                      <span className="cruce-t">Cruce</span>
+                      {titulares.map((x) => (
+                        <span key={x.id} className="clase-d">{GRADO[x.grado].corto} {MATERIAS[x.materia].corto}</span>
+                      ))}
                     </div>
                   </td>
                 )
-              })}
-            </tr>
-          )
-        })}
+              const m = MATERIAS[s.materia]
+              const apoyo = s.rol === 'apoyo'
+              return (
+                <td key={d.id} rowSpan={sp.span}>
+                  <div
+                    className={`clase clase-doc${apoyo ? ' es-apoyo' : ''}`}
+                    style={{ '--c': m.color, '--t': tinta(m.color) }}
+                  >
+                    <span className="clase-g">{GRADO[s.grado].corto}</span>
+                    <span className="clase-m">{m.corto}</span>
+                    {apoyo && <span className="clase-d">Apoyo a {DOCENTES[s.titular].nombre}</span>}
+                    {m.patio && <Tag fid={fila.franja.id} />}
+                    {sp.span > 1 && <span className="clase-x">×{sp.span}</span>}
+                  </div>
+                </td>
+              )
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+/* ── Horario de un espacio (sala de sistemas, tablets) ───────── */
+export function HorarioRecurso({ recursoId }) {
+  const filas = filasDeRecurso()
+  const { celdas } = usoRecurso(recursoId)
+  const clave = (c) => (c ? c.en.map((x) => `${x.grado}|${x.materia}`).join(',') + '/' + c.fuera.length : null)
+  const spans = Object.fromEntries(
+    DIAS.map((d) => [
+      d.id,
+      bloques(filas, (f) => celdas[d.id]?.[f.franja.id], (c) => (c.fuera.length || c.choque ? c : clave(c))),
+    ]),
+  )
+
+  return (
+    <table className="horario horario-docente horario-recurso" style={{ '--dc': RECURSOS[recursoId].color }}>
+      <Cabecera />
+      <tbody>
+        {filas.map((fila, i) => (
+          <tr key={i} className={fila.nota ? 'otro-descansa' : ''}>
+            <Hora fila={fila} />
+            {DIAS.map((d) => {
+              const sp = spans[d.id][i]
+              if (sp.skip) return null
+              const c = celdas[d.id]?.[fila.franja.id]
+              if (!c) return <td key={d.id} className="libre"><span>Libre</span></td>
+              const m = MATERIAS[c.en[0].materia]
+              const estilo = c.choque ? {} : { '--c': m.color, '--t': tinta(m.color) }
+              return (
+                <td key={d.id} rowSpan={sp.span}>
+                  <div className={`clase clase-doc${c.choque ? ' cruce' : ''}`} style={estilo}>
+                    {c.choque && <span className="cruce-t">Choque</span>}
+                    {c.en.map((x) => (
+                      <span key={x.id} className="rec-linea">
+                        <span className="clase-g">{GRADO[x.grado].corto}</span>{' '}
+                        <span className="clase-m">{MATERIAS[x.materia].corto}</span>
+                        <span className="clase-d"> · {DOCENTES[x.docente].nombre}</span>
+                      </span>
+                    ))}
+                    {c.fuera.map((x) => (
+                      <span key={x.id} className="rec-fuera">
+                        ↳ {GRADO[x.grado].corto} {MATERIAS[x.materia].corto} en su salón
+                      </span>
+                    ))}
+                    {sp.span > 1 && <span className="clase-x">×{sp.span}</span>}
+                  </div>
+                </td>
+              )
+            })}
+          </tr>
+        ))}
       </tbody>
     </table>
   )

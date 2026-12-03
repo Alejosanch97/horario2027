@@ -1,20 +1,29 @@
 import {
-  HORARIO, MATERIAS, DOCENTES, GRADOS, DIAS, FRANJAS, GRUPOS, ESPACIOS,
+  HORARIO, MATERIAS, DOCENTES, GRADOS, DIAS, FRANJAS, GRUPOS, ESPACIOS, SECCIONES, RECURSOS,
 } from '../data/horario.js'
 
 export const FRANJA = Object.fromEntries(FRANJAS.map((f) => [f.id, f]))
 export const GRADO = Object.fromEntries(GRADOS.map((g) => [g.id, g]))
+export const SECCION = Object.fromEntries(SECCIONES.map((s) => [s.id, s]))
+const ordenGrado = (id) => GRADOS.findIndex((g) => g.id === id)
+
+export const gradosDeSeccion = (sec) => GRADOS.filter((g) => g.seccion === sec)
 
 export const grupoDe = (gradoId) =>
-  GRUPOS.A.grados.includes(gradoId) ? GRUPOS.A : GRUPOS.B
+  Object.values(GRUPOS).find((g) => g.grados.includes(gradoId))
 
-/** ¿Qué grupo está en descanso en esta franja? */
-export const grupoEnDescanso = (franjaId) =>
-  Object.values(GRUPOS).find((g) => g.descanso === franjaId) || null
+/** Inicio y fin de una franja para un grupo (la última de bachillerato dura 60 min). */
+export const franjaDe = (grupo, fid) => ({ ...FRANJA[fid], fin: grupo?.fin?.[fid] || FRANJA[fid].fin })
+
+export const rango = (f) => `${f.inicio} – ${f.fin}`
+
+/** Grupos en descanso / almuerzo en una franja. */
+export const gruposEnDescanso = (fid) => Object.values(GRUPOS).filter((g) => g.descanso === fid)
+export const gruposEnAlmuerzo = (fid) => Object.values(GRUPOS).filter((g) => g.almuerzo === fid)
 
 /** Dónde se dicta una clase de patio según la franja. */
-export const espacioPatio = (franjaId) =>
-  grupoEnDescanso(franjaId) ? ESPACIOS.cancha : 'Patio / cancha'
+export const espacioPatio = (fid) =>
+  gruposEnDescanso(fid).length ? ESPACIOS.cancha : 'Patio / cancha'
 
 /* ── Sesiones: una fila por (grado, día, lección) ────────────── */
 function construirSesiones() {
@@ -29,6 +38,7 @@ function construirSesiones() {
         base.push({
           id: `${g.id}-${d.id}-${i + 1}`,
           grado: g.id,
+          seccion: g.seccion,
           dia: d.id,
           leccion: i + 1,
           franja: grupo.lecciones[i],
@@ -64,24 +74,50 @@ export const sesionesDeGrado = (gradoId) =>
 export const sesionesDeDocente = (docenteId) =>
   SESIONES.filter((s) => s.docente === docenteId)
 
+/** Secciones en las que trabaja un docente. */
+export const seccionesDeDocente = (docenteId) =>
+  SECCIONES.map((s) => s.id).filter((sec) => sesionesDeDocente(docenteId).some((x) => x.seccion === sec))
+
 /* ── Filas para las tablas ───────────────────────────────────── */
 
-/** Filas de un grado: lecciones, su descanso y el almuerzo. */
+/** Filas de un grado: lecciones, su descanso y su almuerzo. */
 export function filasDeGrado(gradoId) {
   const grupo = grupoDe(gradoId)
-  return FRANJAS.map((f) => {
-    if (f.almuerzo) return { franja: f, tipo: 'almuerzo' }
+  return FRANJAS.map((f0) => {
+    const f = franjaDe(grupo, f0.id)
+    if (f.id === grupo.almuerzo) return { franja: f, tipo: 'almuerzo' }
     if (f.id === grupo.descanso) return { franja: f, tipo: 'descanso' }
-    return { franja: f, tipo: 'clase', leccion: grupo.lecciones.indexOf(f.id) + 1 }
+    const otros = gruposEnDescanso(f.id).filter((g) => g.seccion === grupo.seccion && g !== grupo)
+    return {
+      franja: f,
+      tipo: 'clase',
+      leccion: grupo.lecciones.indexOf(f.id) + 1,
+      nota: otros.length ? `${otros.map((g) => g.nombre).join(', ')} en descanso` : null,
+    }
   })
 }
 
+/** Qué le toca a un docente en una franja vacía: break, almuerzo o disponible. */
+export function vacioDocente(docenteId, fid) {
+  const secs = seccionesDeDocente(docenteId)
+  if (gruposEnAlmuerzo(fid).some((g) => secs.includes(g.seccion))) return 'almuerzo'
+  if (gruposEnDescanso(fid).some((g) => secs.includes(g.seccion))) return 'break'
+  return 'disponible'
+}
+
 /** Filas de un docente: todas las franjas reales del día. */
-export function filasDeDocente() {
-  return FRANJAS.map((f) => {
-    if (f.almuerzo) return { franja: f, tipo: 'almuerzo' }
-    const g = grupoEnDescanso(f.id)
-    return { franja: f, tipo: 'clase', nota: g ? `Descanso ${g.nombre}` : null }
+export function filasDeDocente(docenteId) {
+  const secs = seccionesDeDocente(docenteId)
+  const bach = secs.includes('bachillerato')
+  const prim = secs.includes('primaria')
+  return FRANJAS.map((f0) => {
+    let f = f0
+    if (f.id === 'f10' && bach) f = { ...f0, fin: prim ? '14:45 / 15:00' : '15:00' }
+    const notas = [
+      ...gruposEnDescanso(f.id).filter((g) => secs.includes(g.seccion)).map((g) => `Descanso ${g.nombre}`),
+      ...gruposEnAlmuerzo(f.id).filter((g) => secs.includes(g.seccion)).map((g) => `Almuerzo ${SECCION[g.seccion].nombre.toLowerCase()}`),
+    ]
+    return { franja: f, tipo: 'clase', nota: [...new Set(notas)].join(' · ') || null }
   })
 }
 
@@ -101,36 +137,94 @@ export function resumenDocente(id) {
   const ss = sesionesDeDocente(id)
   const titular = ss.filter((s) => s.rol === 'titular')
   const apoyo = ss.filter((s) => s.rol === 'apoyo')
-  const grados = [...new Set(ss.map((s) => s.grado))].sort(
-    (a, b) => GRADOS.findIndex((g) => g.id === a) - GRADOS.findIndex((g) => g.id === b),
-  )
+  const grados = [...new Set(ss.map((s) => s.grado))].sort((a, b) => ordenGrado(a) - ordenGrado(b))
   const ocupadas = new Set(ss.map((s) => `${s.dia}|${s.franja}`))
-  let breaks = 0
-  let disponibles = 0
+  const cuenta = { break: 0, disponible: 0, almuerzo: 0 }
   for (const d of DIAS) for (const f of FRANJAS) {
-    if (f.almuerzo || ocupadas.has(`${d.id}|${f.id}`)) continue
-    if (grupoEnDescanso(f.id)) breaks++
-    else disponibles++
+    if (ocupadas.has(`${d.id}|${f.id}`)) continue
+    cuenta[vacioDocente(id, f.id)]++
   }
-  return { titular: titular.length, apoyo: apoyo.length, grados, breaks, disponibles }
+  return {
+    titular: titular.length, apoyo: apoyo.length, grados,
+    breaks: cuenta.break, disponibles: cuenta.disponible, secciones: seccionesDeDocente(id),
+  }
 }
 
-/** Materias y docentes de un grado, con horas semanales. */
+/** Días en que un docente no tiene ninguna franja de almuerzo libre. */
+export function sinAlmuerzo() {
+  const out = []
+  for (const id of Object.keys(DOCENTES)) {
+    const occ = new Set(sesionesDeDocente(id).map((s) => `${s.dia}|${s.franja}`))
+    for (const d of DIAS) {
+      const ok = FRANJAS.some((f) => !occ.has(`${d.id}|${f.id}`) && vacioDocente(id, f.id) === 'almuerzo')
+      if (!ok) out.push({ docente: id, dia: d.id })
+    }
+  }
+  return out
+}
+
+/** Materias de un grado, con horas semanales. */
 export function materiasDeGrado(gradoId) {
   const cuenta = {}
   for (const s of sesionesDeGrado(gradoId)) cuenta[s.materia] = (cuenta[s.materia] || 0) + 1
-  return Object.entries(cuenta)
-    .map(([codigo, horas]) => ({ codigo, horas, ...MATERIAS[codigo] }))
-    .sort((a, b) => DOCENTES[a.docente].nombre.localeCompare(DOCENTES[b.docente].nombre) || b.horas - a.horas)
+  return Object.entries(cuenta).map(([codigo, horas]) => ({ codigo, horas, ...MATERIAS[codigo] }))
 }
 
-/** Cruces: un docente titular en dos lugares a la vez. */
+/** Cruces: un docente titular en dos lugares a la vez (también entre secciones). */
 export function cruces() {
   const mapa = {}
   for (const s of SESIONES.filter((x) => x.rol === 'titular')) {
     ;(mapa[`${s.docente}|${s.dia}|${s.franja}`] ??= []).push(s)
   }
   return Object.values(mapa).filter((l) => l.length > 1)
+}
+
+/* ── Espacios con horario (sala de sistemas, tablets) ───────── */
+
+/**
+ * Uso de un espacio: celda[dia][franja] = { en, fuera, choque }
+ *  · en     → clases que usan el espacio
+ *  · fuera  → clases que pierden el espacio por prioridad y se dictan en su salón
+ *  · choque → dos o más clases con el mismo derecho al espacio
+ */
+export function usoRecurso(id) {
+  const r = RECURSOS[id]
+  const ss = SESIONES.filter((s) => s.rol === 'titular' && r.materias.includes(s.materia))
+  const idx = {}
+  for (const s of ss) {
+    idx[s.dia] ??= {}
+    ;(idx[s.dia][s.franja] ??= []).push(s)
+  }
+  const out = {}
+  let usos = 0, desplazadas = 0, choques = 0
+  for (const d of DIAS) {
+    out[d.id] = {}
+    for (const f of FRANJAS) {
+      const lista = (idx[d.id]?.[f.id] || []).sort((a, b) => ordenGrado(a.grado) - ordenGrado(b.grado))
+      if (!lista.length) continue
+      const pri = lista.filter((s) => r.prioridad.includes(s.materia))
+      const en = pri.length ? pri : lista
+      const fuera = pri.length ? lista.filter((s) => !pri.includes(s)) : []
+      const choque = en.length > 1
+      out[d.id][f.id] = { en, fuera, choque }
+      usos++
+      desplazadas += fuera.length
+      if (choque) choques++
+    }
+  }
+  return { celdas: out, usos, desplazadas, choques, libres: DIAS.length * FRANJAS.length - usos }
+}
+
+/** Filas del horario de un espacio (todo el colegio). */
+export function filasDeRecurso() {
+  return FRANJAS.map((f0) => {
+    const f = f0.id === 'f10' ? { ...f0, fin: '14:45 / 15:00' } : f0
+    const notas = [
+      ...gruposEnDescanso(f.id).map((g) => `Descanso ${g.nombre}`),
+      ...gruposEnAlmuerzo(f.id).slice(0, 1).map((g) => `Almuerzo ${SECCION[g.seccion].nombre.toLowerCase()}`),
+    ]
+    return { franja: f, tipo: 'clase', nota: notas.join(' · ') || null }
+  })
 }
 
 /** Clases físicas seguidas (Ed. Física + Disciplina Físico Mental) el mismo día. */
@@ -146,17 +240,18 @@ export function fisicasSeguidas() {
   return out
 }
 
-/** Uso de patios por día y franja. */
+/** Uso de patios por día y franja (patio principal + cancha, todo el colegio). */
 export function usoPatios() {
   const patio = SESIONES.filter((s) => s.rol === 'titular' && MATERIAS[s.materia].patio)
   const out = {}
   for (const d of DIAS) {
     out[d.id] = {}
     for (const f of FRANJAS) {
-      if (f.almuerzo) continue
-      const enDescanso = grupoEnDescanso(f.id)
-      const clases = patio.filter((s) => s.dia === d.id && s.franja === f.id)
-      const capacidad = enDescanso ? 1 : 2
+      const enDescanso = gruposEnDescanso(f.id)
+      const clases = patio
+        .filter((s) => s.dia === d.id && s.franja === f.id)
+        .sort((a, b) => ordenGrado(a.grado) - ordenGrado(b.grado))
+      const capacidad = enDescanso.length ? 1 : 2
       out[d.id][f.id] = { enDescanso, clases, capacidad, excedido: clases.length > capacidad }
     }
   }
@@ -165,7 +260,6 @@ export function usoPatios() {
 
 /** Une lecciones seguidas de la misma materia (bloques dobles). */
 export function bloques(filas, celdas, claveDe) {
-  // celdas: (fila) => sesión | null ; devuelve [{span, skip}]
   const res = filas.map(() => ({ span: 1, skip: false }))
   for (let i = 0; i < filas.length; i++) {
     if (res[i].skip || filas[i].tipo !== 'clase') continue
@@ -193,5 +287,3 @@ export function tinta(hex) {
   const L = 0.2126 * r + 0.7152 * g + 0.0722 * b
   return L > 0.36 ? '#1B1F2A' : '#FFFDF8'
 }
-
-export const rango = (f) => `${f.inicio} – ${f.fin}`
