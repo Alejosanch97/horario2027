@@ -31,6 +31,11 @@ const fs = fisicasSeguidas()
 console.log(fs.length ? `\n✗ ${fs.length} veces Ed. Física y Disciplina Físico Mental seguidas` : '\n✓ Ed. Física y Disciplina Físico Mental nunca seguidas')
 for (const x of fs) { ok = false; console.log(`   ${GRADO[x.grado].nombre} ${x.dia}, lecciones ${x.lecciones.join(' y ')}`) }
 
+let malDia = 0
+for (const g of GRADOS) for (const d of DIAS) for (const c of HORARIO[g.id][d.id])
+  if (MATERIAS[c].diasNo?.includes(d.id)) { malDia++; ok = false; console.log(`✗ ${g.nombre}: ${MATERIAS[c].corto} no puede ir el ${d.nombre.toLowerCase()}`) }
+if (!malDia) console.log('\n✓ Ninguna materia en un día prohibido (Digital House nunca los lunes)')
+
 const sa = sinAlmuerzo()
 console.log(sa.length ? `\n✗ ${sa.length} días sin almuerzo:` : '\n✓ Todos los docentes tienen almuerzo todos los días')
 for (const x of sa) { ok = false; console.log(`   ${DOCENTES[x.docente].nombre} ${x.dia}`) }

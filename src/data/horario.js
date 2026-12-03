@@ -116,6 +116,7 @@ export const DOCENTES = {
 // patio  = necesita patio (Ed. Física, Disciplina Físico Mental, Danzas)
 // fisica = no pueden quedar seguidas el mismo día (Ed. Física y Disciplina Físico Mental)
 // apoyo  = docente que acompaña cuando está libre
+// diasNo = días en que esa materia no puede ir
 export const MATERIAS = {
   // ── Primaria ──
   MATH: { corto: 'Math', docente: 'lina' },
@@ -158,7 +159,7 @@ export const MATERIAS = {
   B_QUIM: { corto: 'Química', docente: 'juanpablo' },
   B_FIS: { corto: 'Física', docente: 'juanpablo' },
   B_ROB: { corto: 'Robótica', docente: 'arnold' },
-  B_DH: { corto: 'Digital House', docente: 'arnold' },
+  B_DH: { corto: 'Digital House', docente: 'arnold', diasNo: ['lunes'] },
   B_ING_M: { corto: 'English', docente: 'miguel' },
   B_EP: { corto: 'Exam Preparation', docente: 'miguel' },
   B_R_M: { corto: 'Richmond Platform', docente: 'miguel' },
@@ -218,46 +219,46 @@ export const HORARIO = {
 
   // ── Bachillerato ──
   sexto: {
-    lunes:     ['B_SOC', 'B_R_LA', 'B_FIS', 'B_ING_G', 'B_ING_G', 'B_MAT', 'B_EF', 'B_LENG'],
-    martes:    ['B_ING_G', 'B_ING_G', 'B_QUIM', 'B_BIO', 'B_BIO', 'B_GEOM', 'B_ROB', 'B_ROB'],
-    miercoles: ['B_ING_G', 'B_SCI', 'B_SCI', 'B_MAT', 'B_MAT', 'B_PROG', 'B_GARDEN', 'B_ROB'],
-    jueves:    ['B_BIO', 'B_SS', 'B_SS', 'B_SOC', 'B_LENG', 'B_LENG', 'B_QUIM', 'B_QUIM'],
-    viernes:   ['B_ING_G', 'B_ING_G', 'B_PE', 'B_BIO', 'B_DANZ', 'B_ESTAD', 'B_FIN', 'B_MUS'],
+    lunes:     ['B_BIO', 'B_ROB', 'B_FIS', 'B_ING_G', 'B_ING_G', 'B_PE', 'B_LENG', 'B_LENG'],
+    martes:    ['B_MAT', 'B_MAT', 'B_FIN', 'B_GEOM', 'B_BIO', 'B_EF', 'B_ING_G', 'B_ING_G'],
+    miercoles: ['B_QUIM', 'B_QUIM', 'B_MAT', 'B_PROG', 'B_ING_G', 'B_ING_G', 'B_GARDEN', 'B_R_LA'],
+    jueves:    ['B_BIO', 'B_BIO', 'B_QUIM', 'B_SOC', 'B_ROB', 'B_ROB', 'B_SS', 'B_SS'],
+    viernes:   ['B_SOC', 'B_SCI', 'B_SCI', 'B_LENG', 'B_DANZ', 'B_ING_G', 'B_ESTAD', 'B_MUS'],
   },
   septimo: {
-    lunes:     ['B_EF', 'B_QUIM', 'B_FIN', 'B_ING_M', 'B_MAT', 'B_FIS', 'B_PE', 'B_GEOM'],
-    martes:    ['B_ING_M', 'B_ING_M', 'B_BIO', 'B_LENG', 'B_QUIM', 'B_QUIM', 'B_SOC', 'B_PROG'],
-    miercoles: ['B_SOC', 'B_BIO', 'B_BIO', 'B_ING_M', 'B_ROB', 'B_GARDEN', 'B_ING_M', 'B_R_LA'],
-    jueves:    ['B_ING_M', 'B_ROB', 'B_MUS', 'B_SS', 'B_SS', 'B_BIO', 'B_MAT', 'B_MAT'],
-    viernes:   ['B_LENG', 'B_LENG', 'B_ING_M', 'B_DANZ', 'B_SCI', 'B_SCI', 'B_ROB', 'B_ESTAD'],
+    lunes:     ['B_EF', 'B_R_LA', 'B_LENG', 'B_SOC', 'B_ROB', 'B_ING_M', 'B_QUIM', 'B_QUIM'],
+    martes:    ['B_FIN', 'B_BIO', 'B_ESTAD', 'B_FIS', 'B_GEOM', 'B_SOC', 'B_ING_M', 'B_ING_M'],
+    miercoles: ['B_MAT', 'B_MAT', 'B_QUIM', 'B_ING_M', 'B_ROB', 'B_BIO', 'B_PROG', 'B_GARDEN'],
+    jueves:    ['B_ING_M', 'B_SS', 'B_SS', 'B_BIO', 'B_BIO', 'B_ING_M', 'B_DANZ', 'B_ROB'],
+    viernes:   ['B_MUS', 'B_MAT', 'B_ING_M', 'B_SCI', 'B_SCI', 'B_PE', 'B_LENG', 'B_LENG'],
   },
   octavo: {
-    lunes:     ['B_QUIM', 'B_ROB', 'B_GEOM', 'B_FIS', 'B_SOC', 'B_SOC', 'B_ESTAD', 'B_FIN'],
-    martes:    ['B_PE', 'B_LENG', 'B_LENG', 'B_EF', 'B_ING_M', 'B_ING_M', 'B_SCI', 'B_SCI'],
-    miercoles: ['B_ROB', 'B_ING_M', 'B_ING_M', 'B_BIO', 'B_BIO', 'B_MAT', 'B_PROG', 'B_GARDEN'],
-    jueves:    ['B_R_LA', 'B_MAT', 'B_MAT', 'B_BIO', 'B_ING_M', 'B_ING_M', 'B_LENG', 'B_ROB'],
-    viernes:   ['B_FIS', 'B_QUIM', 'B_QUIM', 'B_MUS', 'B_SS', 'B_SS', 'B_MAT', 'B_DANZ'],
+    lunes:     ['B_PE', 'B_SOC', 'B_SOC', 'B_FIN', 'B_ESTAD', 'B_ROB', 'B_MAT', 'B_MAT'],
+    martes:    ['B_EF', 'B_ING_M', 'B_ING_M', 'B_LENG', 'B_FIS', 'B_ROB', 'B_QUIM', 'B_QUIM'],
+    miercoles: ['B_SCI', 'B_SCI', 'B_GARDEN', 'B_BIO', 'B_BIO', 'B_PROG', 'B_ING_M', 'B_ING_M'],
+    jueves:    ['B_R_LA', 'B_FIS', 'B_BIO', 'B_LENG', 'B_LENG', 'B_MAT', 'B_ING_M', 'B_ING_M'],
+    viernes:   ['B_QUIM', 'B_MUS', 'B_MAT', 'B_GEOM', 'B_SS', 'B_SS', 'B_ROB', 'B_DANZ'],
   },
   noveno: {
-    lunes:     ['B_R_M', 'B_SOC', 'B_SOC', 'B_EF', 'B_ROB', 'B_ROB', 'B_ING_M', 'B_ING_M'],
-    martes:    ['B_QUIM', 'B_QUIM', 'B_FIN', 'B_FIS', 'B_LENG', 'B_LENG', 'B_MAT', 'B_MAT'],
-    miercoles: ['B_SS', 'B_SS', 'B_PROG', 'B_SCI', 'B_GARDEN', 'B_FIS', 'B_QUIM', 'B_QUIM'],
-    jueves:    ['B_ROB', 'B_ING_M', 'B_ING_M', 'B_MAT', 'B_GEOM', 'B_SCI', 'B_BIO', 'B_BIO'],
-    viernes:   ['B_ING_M', 'B_ING_M', 'B_MUS', 'B_MAT', 'B_ESTAD', 'B_BIO', 'B_DANZ', 'B_PE'],
+    lunes:     ['B_QUIM', 'B_QUIM', 'B_R_M', 'B_ING_M', 'B_ING_M', 'B_MAT', 'B_FIN', 'B_SCI'],
+    martes:    ['B_LENG', 'B_LENG', 'B_PE', 'B_BIO', 'B_SS', 'B_SS', 'B_SOC', 'B_SOC'],
+    miercoles: ['B_BIO', 'B_BIO', 'B_PROG', 'B_FIS', 'B_ESTAD', 'B_GARDEN', 'B_QUIM', 'B_QUIM'],
+    jueves:    ['B_ROB', 'B_ROB', 'B_GEOM', 'B_ING_M', 'B_ING_M', 'B_SCI', 'B_MAT', 'B_MAT'],
+    viernes:   ['B_ING_M', 'B_ING_M', 'B_FIS', 'B_MUS', 'B_ROB', 'B_EF', 'B_DANZ', 'B_MAT'],
   },
   decimo: {
-    lunes:     ['B_MAT', 'B_MAT', 'B_FILO', 'B_CPOL', 'B_LENG', 'B_LENG', 'B_QUIM', 'B_QUIM'],
-    martes:    ['B_EF', 'B_FIN', 'B_EP', 'B_GEOM', 'B_SS', 'B_SS', 'B_ING_M', 'B_ING_M'],
-    miercoles: ['B_ING_M', 'B_QUIM', 'B_GARDEN', 'B_PROG', 'B_SCI', 'B_SCI', 'B_MAT', 'B_MAT'],
-    jueves:    ['B_ESTAD', 'B_BIO', 'B_BIO', 'B_PE', 'B_DH', 'B_DH', 'B_DANZ', 'B_LENG'],
-    viernes:   ['B_MUS', 'B_SOC', 'B_SOC', 'B_ING_M', 'B_ING_M', 'B_R_M', 'B_FIS', 'B_FIS'],
+    lunes:     ['B_R_M', 'B_PE', 'B_FIN', 'B_GEOM', 'B_SOC', 'B_SOC', 'B_EF', 'B_CPOL'],
+    martes:    ['B_EP', 'B_SCI', 'B_SCI', 'B_ING_M', 'B_ING_M', 'B_QUIM', 'B_DH', 'B_DH'],
+    miercoles: ['B_SS', 'B_SS', 'B_ING_M', 'B_GARDEN', 'B_FIS', 'B_FIS', 'B_ESTAD', 'B_PROG'],
+    jueves:    ['B_FILO', 'B_ING_M', 'B_ING_M', 'B_MAT', 'B_MAT', 'B_LENG', 'B_BIO', 'B_BIO'],
+    viernes:   ['B_LENG', 'B_LENG', 'B_MUS', 'B_DANZ', 'B_MAT', 'B_MAT', 'B_QUIM', 'B_QUIM'],
   },
   once: {
-    lunes:     ['B_BIO', 'B_BIO', 'B_R_M', 'B_LENG', 'B_ING_M', 'B_ING_M', 'B_SOC', 'B_SOC'],
-    martes:    ['B_MAT', 'B_MAT', 'B_ESTAD', 'B_SCI', 'B_SCI', 'B_CPOL', 'B_FIS', 'B_FIS'],
-    miercoles: ['B_QUIM', 'B_DH', 'B_DH', 'B_GARDEN', 'B_EP', 'B_EP', 'B_EF', 'B_PROG'],
-    jueves:    ['B_MUS', 'B_LENG', 'B_LENG', 'B_QUIM', 'B_QUIM', 'B_GEOM', 'B_SS', 'B_SS'],
-    viernes:   ['B_DANZ', 'B_MAT', 'B_MAT', 'B_FIN', 'B_PE', 'B_FILO', 'B_ING_M', 'B_ING_M'],
+    lunes:     ['B_CPOL', 'B_MAT', 'B_MAT', 'B_QUIM', 'B_QUIM', 'B_EF', 'B_ING_M', 'B_ING_M'],
+    martes:    ['B_QUIM', 'B_FIS', 'B_FIS', 'B_SCI', 'B_SCI', 'B_PE', 'B_LENG', 'B_PROG'],
+    miercoles: ['B_FIN', 'B_DH', 'B_DH', 'B_ESTAD', 'B_GARDEN', 'B_GEOM', 'B_BIO', 'B_BIO'],
+    jueves:    ['B_MAT', 'B_MAT', 'B_FILO', 'B_MUS', 'B_SS', 'B_SS', 'B_LENG', 'B_LENG'],
+    viernes:   ['B_DANZ', 'B_SOC', 'B_SOC', 'B_ING_M', 'B_ING_M', 'B_R_M', 'B_EP', 'B_EP'],
   },
 }
 

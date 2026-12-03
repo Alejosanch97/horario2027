@@ -69,12 +69,13 @@ function HojaDocente({ id }) {
       color={d.color}
       datos={[
         ['Lecciones', r.titular + (r.apoyo ? ` + ${r.apoyo} apoyo` : '')],
+        ...(r.enSalon ? [['En el salón', r.enSalon]] : []),
         ['Break', r.breaks],
         ['Disponibles', r.disponibles],
       ]}
       pie={
         <p className="hoja-nota">
-          Grados: {r.grados.map((x) => GRADO[x].corto).join(' ')}. Break: acompañamiento del descanso.
+          Grados: {r.grados.map((x) => GRADO[x].corto).join(' ')}. Break: un descanso al día acompañando el patio.
           Hora disponible: planeación o reemplazos.
         </p>
       }

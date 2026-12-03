@@ -98,10 +98,24 @@ export function filasDeGrado(gradoId) {
 }
 
 /** Qué le toca a un docente en una franja vacía: break, almuerzo o disponible. */
-export function vacioDocente(docenteId, fid) {
+const _breaks = {}
+/**
+ * El ÚNICO break del día de un docente: el primer descanso (de una sección
+ * en la que trabaja) en que está libre. Ahí acompaña el patio.
+ */
+export function breakDelDia(docenteId, dia) {
+  const k = `${docenteId}|${dia}`
+  if (k in _breaks) return _breaks[k]
+  const secs = seccionesDeDocente(docenteId)
+  const occ = new Set(sesionesDeDocente(docenteId).filter((s) => s.dia === dia).map((s) => s.franja))
+  const f = FRANJAS.find((x) => !occ.has(x.id) && gruposEnDescanso(x.id).some((g) => secs.includes(g.seccion)))
+  return (_breaks[k] = f ? f.id : null)
+}
+
+export function vacioDocente(docenteId, fid, dia) {
   const secs = seccionesDeDocente(docenteId)
   if (gruposEnAlmuerzo(fid).some((g) => secs.includes(g.seccion))) return 'almuerzo'
-  if (gruposEnDescanso(fid).some((g) => secs.includes(g.seccion))) return 'break'
+  if (breakDelDia(docenteId, dia) === fid) return 'break'
   return 'disponible'
 }
 
@@ -142,10 +156,11 @@ export function resumenDocente(id) {
   const cuenta = { break: 0, disponible: 0, almuerzo: 0 }
   for (const d of DIAS) for (const f of FRANJAS) {
     if (ocupadas.has(`${d.id}|${f.id}`)) continue
-    cuenta[vacioDocente(id, f.id)]++
+    cuenta[vacioDocente(id, f.id, d.id)]++
   }
+  const enSalon = titular.filter((x) => desplazadas().has(x.id)).length
   return {
-    titular: titular.length, apoyo: apoyo.length, grados,
+    titular: titular.length, apoyo: apoyo.length, grados, enSalon,
     breaks: cuenta.break, disponibles: cuenta.disponible, secciones: seccionesDeDocente(id),
   }
 }
@@ -156,7 +171,7 @@ export function sinAlmuerzo() {
   for (const id of Object.keys(DOCENTES)) {
     const occ = new Set(sesionesDeDocente(id).map((s) => `${s.dia}|${s.franja}`))
     for (const d of DIAS) {
-      const ok = FRANJAS.some((f) => !occ.has(`${d.id}|${f.id}`) && vacioDocente(id, f.id) === 'almuerzo')
+      const ok = FRANJAS.some((f) => !occ.has(`${d.id}|${f.id}`) && vacioDocente(id, f.id, d.id) === 'almuerzo')
       if (!ok) out.push({ docente: id, dia: d.id })
     }
   }
@@ -213,6 +228,18 @@ export function usoRecurso(id) {
     }
   }
   return { celdas: out, usos, desplazadas, choques, libres: DIAS.length * FRANJAS.length - usos }
+}
+
+let _desp = null
+/** Clases que pierden su espacio (p. ej. la sala) y se dictan en el salón. */
+export function desplazadas() {
+  if (_desp) return _desp
+  _desp = new Set()
+  for (const id of Object.keys(RECURSOS)) {
+    const u = usoRecurso(id)
+    for (const dia of Object.values(u.celdas)) for (const c of Object.values(dia)) c.fuera.forEach((x) => _desp.add(x.id))
+  }
+  return _desp
 }
 
 /** Filas del horario de un espacio (todo el colegio). */

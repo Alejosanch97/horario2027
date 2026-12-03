@@ -127,6 +127,7 @@ function DetalleDocente({ id }) {
         <dl className="datos">
           <div><dt>Lecciones</dt><dd>{r.titular}</dd></div>
           {r.apoyo > 0 && <div><dt>Apoyo</dt><dd>{r.apoyo}</dd></div>}
+          {r.enSalon > 0 && <div><dt>En el salón</dt><dd className="mal">{r.enSalon}</dd></div>}
           <div><dt>Break</dt><dd>{r.breaks}</dd></div>
           <div><dt>Disponibles</dt><dd>{r.disponibles}</dd></div>
           <div><dt>Grados</dt><dd>{r.grados.map((x) => GRADO[x].corto).join(' ')}</dd></div>
@@ -134,10 +135,10 @@ function DetalleDocente({ id }) {
       </header>
       <div className="tabla-wrap"><HorarioDocente docenteId={id} /></div>
       <p className="nota-pie">
-        Descansos: primaria 1° a 3° 8:00, 4° y 5° 8:45 · bachillerato {GRUPOS.C.nombre} 9:30,{' '}
-        {GRUPOS.D.nombre} 10:15. Si el docente trabaja en esa sección y no tiene clase, le corresponde{' '}
-        <strong>break</strong> (acompañamiento del descanso). Las <strong>horas disponibles</strong> son
-        para adelantar planeación o cubrir a un docente ausente.
+        Cada docente tiene <strong>un break al día</strong>: el primer descanso de su sección en que está
+        libre, y ahí acompaña las zonas del patio. Las <strong>horas disponibles</strong> son para adelantar
+        planeación o cubrir a un docente ausente.
+        {r.enSalon > 0 && <> Las clases marcadas <strong>“En el salón”</strong> se dictan en el salón porque esa hora la sala de sistemas es para Richmond Platform.</>}
       </p>
     </>
   )

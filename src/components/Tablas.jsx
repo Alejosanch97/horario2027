@@ -1,7 +1,7 @@
 import { DIAS, MATERIAS, DOCENTES, RECURSOS } from '../data/horario.js'
 import {
   filasDeGrado, filasDeDocente, filasDeRecurso, sesionesDeGrado, sesionesDeDocente, vacioDocente,
-  usoRecurso, indexar, bloques, tinta, espacioPatio, GRADO,
+  usoRecurso, desplazadas, indexar, bloques, tinta, espacioPatio, GRADO,
 } from '../lib/horario.js'
 
 const PatioIcono = () => (
@@ -56,12 +56,16 @@ const Tag = ({ fid }) => (
   <span className="clase-tag"><PatioIcono /> {espacioPatio(fid)}</span>
 )
 
+const TagSalon = () => (
+  <span className="clase-tag tag-salon">En el salón</span>
+)
+
 /* ── Horario de un grado ─────────────────────────────────────── */
 export function HorarioGrado({ gradoId }) {
   const filas = filasDeGrado(gradoId)
   const idx = indexar(sesionesDeGrado(gradoId))
   const spans = Object.fromEntries(
-    DIAS.map((d) => [d.id, bloques(filas, (f) => idx[d.id]?.[f.franja.id]?.[0], (s) => s.materia)]),
+    DIAS.map((d) => [d.id, bloques(filas, (f) => idx[d.id]?.[f.franja.id]?.[0], (s) => s.materia + (desplazadas().has(s.id) ? '|salon' : ''))]),
   )
 
   return (
@@ -86,6 +90,7 @@ export function HorarioGrado({ gradoId }) {
                     <div className="clase" style={{ '--c': m.color, '--t': tinta(m.color) }}>
                       <span className="clase-m">{m.corto}</span>
                       {m.patio && <Tag fid={fila.franja.id} />}
+                      {desplazadas().has(s.id) && <TagSalon />}
                       {sp.span > 1 && <span className="clase-x">×{sp.span}</span>}
                     </div>
                   </td>
@@ -112,7 +117,7 @@ export function HorarioDocente({ docenteId }) {
   const spans = Object.fromEntries(
     DIAS.map((d) => [
       d.id,
-      bloques(filas, (f) => idx[d.id]?.[f.franja.id]?.[0], (s) => `${s.grado}|${s.materia}|${s.rol}`),
+      bloques(filas, (f) => idx[d.id]?.[f.franja.id]?.[0], (s) => `${s.grado}|${s.materia}|${s.rol}|${desplazadas().has(s.id)}`),
     ]),
   )
 
@@ -128,7 +133,7 @@ export function HorarioDocente({ docenteId }) {
               if (sp.skip) return null
               const s = idx[d.id]?.[fila.franja.id]?.[0]
               if (!s) {
-                const v = VACIO[vacioDocente(docenteId, fila.franja.id)]
+                const v = VACIO[vacioDocente(docenteId, fila.franja.id, d.id)]
                 return <td key={d.id} className={v.cls}><span>{v.txt}</span></td>
               }
               const titulares = (idx[d.id]?.[fila.franja.id] || []).filter((x) => x.rol === 'titular')
@@ -155,6 +160,7 @@ export function HorarioDocente({ docenteId }) {
                     <span className="clase-m">{m.corto}</span>
                     {apoyo && <span className="clase-d">Apoyo a {DOCENTES[s.titular].nombre}</span>}
                     {m.patio && <Tag fid={fila.franja.id} />}
+                    {desplazadas().has(s.id) && <TagSalon />}
                     {sp.span > 1 && <span className="clase-x">×{sp.span}</span>}
                   </div>
                 </td>
