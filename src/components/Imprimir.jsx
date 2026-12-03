@@ -5,14 +5,13 @@ import {
 } from '../lib/horario.js'
 import { HorarioGrado, HorarioDocente, HorarioRecurso } from './Tablas.jsx'
 import { LeyendaGrado, Sabana, docentesDeSeccion } from './Vistas.jsx'
-
-const fecha = () =>
-  new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })
+import Escudo from './Escudo.jsx'
 
 function Hoja({ seccion, titulo, sub, color, etiqueta, datos, children, pie }) {
   return (
     <article className="hoja" style={{ '--dc': color || 'var(--ink)' }}>
       <header className="hoja-head">
+        <Escudo className="hoja-escudo" />
         <div className="hoja-marca">
           <span className="hoja-escuela">{ESCUELA.nombre}</span>
           <span className="hoja-seccion">{seccion} · Horario {ESCUELA.anio}</span>
@@ -31,7 +30,6 @@ function Hoja({ seccion, titulo, sub, color, etiqueta, datos, children, pie }) {
       <div className="hoja-cuerpo">{children}</div>
       <footer className="hoja-pie">
         <div className="hoja-pie-izq">{pie}</div>
-        <span className="hoja-fecha">Actualizado {fecha()}</span>
       </footer>
     </article>
   )

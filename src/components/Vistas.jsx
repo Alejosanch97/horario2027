@@ -17,9 +17,10 @@ export function LeyendaGrado({ gradoId, compacta = false }) {
     const x = (porNombre[k] ??= { ...m, horas: 0 })
     x.horas += m.horas
   }
-  const lista = Object.values(porNombre).sort((a, b) => b.horas - a.horas || a.corto.localeCompare(b.corto))
+  const lista = Object.values(porNombre).sort((a, b) => a.corto.localeCompare(b.corto, 'es'))
+  const filas = Math.ceil(lista.length / 4)
   return (
-    <ul className={`leyenda${compacta ? ' leyenda-c' : ''}`}>
+    <ul className={`leyenda leyenda-materias${compacta ? ' leyenda-c' : ''}`} style={{ '--filas': filas }}>
       {lista.map((m) => (
         <li key={m.corto + m.color}>
           <span className="punto" style={{ background: m.color }} />

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ESCUELA } from './data/horario.js'
 import { VistaGrados, VistaDocentes, VistaPatios, VistaGeneral } from './components/Vistas.jsx'
 import Imprimir from './components/Imprimir.jsx'
+import Escudo from './components/Escudo.jsx'
 
 const TABS = [
   { id: 'grados', label: 'Por grado', C: VistaGrados },
@@ -30,9 +31,7 @@ export default function App() {
     <div className="app">
       <header className="top no-print">
         <div className="marca">
-          <span className="marca-sello" aria-hidden="true">
-            <svg viewBox="0 0 40 40"><rect x="3" y="3" width="34" height="34" rx="6" /><path d="M3 14h34M14 14v23M25 14v23M14 25h23" /></svg>
-          </span>
+          <Escudo className="marca-escudo" />
           <div>
             <p className="marca-k">{ESCUELA.nombre}</p>
             <h1>Horario escolar <span>{ESCUELA.anio}</span></h1>

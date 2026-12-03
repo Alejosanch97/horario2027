@@ -6,6 +6,8 @@
 export const ESCUELA = {
   nombre: 'Colegio Bilingüe Integral CREAR',
   anio: 2027,
+  // El escudo se guarda en public/escudo.jpg; este enlace es el respaldo.
+  escudoUrl: 'https://i.pinimg.com/736x/db/1e/03/db1e03964f0c50df7b69c3aa10bba738.jpg',
 }
 
 export const SECCIONES = [
