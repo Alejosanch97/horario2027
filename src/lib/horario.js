@@ -99,7 +99,7 @@ export function filasDeGrado(gradoId) {
       franja: f,
       tipo: 'clase',
       leccion: grupo.lecciones.indexOf(f.id) + 1,
-      nota: otros.length ? `${otros.map((g) => g.nombre).join(', ')} en descanso` : null,
+      nota: otros.length ? `Break ${otros.map((g) => g.nombre).join(', ')}` : null,
     }
   })
 }
@@ -135,8 +135,8 @@ export function filasDeDocente(docenteId) {
     let f = f0
     if (f.id === 'f10' && bach) f = { ...f0, fin: prim ? '14:45 / 15:00' : '15:00' }
     const notas = [
-      ...gruposEnDescanso(f.id).filter((g) => secs.includes(g.seccion)).map((g) => `Descanso ${g.nombre}`),
-      ...gruposEnAlmuerzo(f.id).filter((g) => secs.includes(g.seccion)).map((g) => `Almuerzo ${SECCION[g.seccion].nombre.toLowerCase()}`),
+      ...gruposEnDescanso(f.id).filter((g) => secs.includes(g.seccion)).map((g) => `Break ${g.nombre}`),
+      ...gruposEnAlmuerzo(f.id).filter((g) => secs.includes(g.seccion)).map((g) => `Lunch ${SECCION[g.seccion].nombre.toLowerCase()}`),
     ]
     return { franja: f, tipo: 'clase', nota: [...new Set(notas)].join(' · ') || null }
   })
@@ -254,8 +254,8 @@ export function filasDeRecurso() {
   return FRANJAS.map((f0) => {
     const f = f0.id === 'f10' ? { ...f0, fin: '14:45 / 15:00' } : f0
     const notas = [
-      ...gruposEnDescanso(f.id).map((g) => `Descanso ${g.nombre}`),
-      ...gruposEnAlmuerzo(f.id).slice(0, 1).map((g) => `Almuerzo ${SECCION[g.seccion].nombre.toLowerCase()}`),
+      ...gruposEnDescanso(f.id).map((g) => `Break ${g.nombre}`),
+      ...gruposEnAlmuerzo(f.id).slice(0, 1).map((g) => `Lunch ${SECCION[g.seccion].nombre.toLowerCase()}`),
     ]
     return { franja: f, tipo: 'clase', nota: notas.join(' · ') || null }
   })

@@ -27,8 +27,11 @@ export const MATERIALES = {
   COMPRE: () => [plataforma('Plataforma Progrentis')],
   SCIENCE: (n) => [cuaderno('Cuaderno rayado de 100 hojas'), libro(`Science Adventure ${n}`)],
   S: () => [cuaderno('Cuaderno rayado de 50 hojas')],
-  FISICO: () => [cuaderno('Cuaderno cuadriculado de 50 hojas')],
+  S_HEALTH: () => [cuaderno('Mismo cuaderno de Neurobilingual Learning')],
+  FISICO: (n) => [cuaderno('Cuaderno cuadriculado de 50 hojas'), libro(`Science Adventure ${n}`)],
   ENGLISH_C: (n) => [cuaderno('Cuaderno rayado de 100 hojas'), libro(`Fly Higher Primary SB ${n}`), plataforma('plataforma')],
+  WRITING_C: () => [cuaderno('Mismo cuaderno de English')],
+  WRITING_G: () => [cuaderno('Mismo cuaderno de English')],
   ENGLISH_G: (n) => [cuaderno('Cuaderno rayado de 100 hojas'), libro(`Fly Higher Primary SB ${n}`), plataforma('plataforma')],
   HEALTH: () => [cuaderno('Cuaderno rayado de 50 hojas')],
   R_C: () => [plataforma('Plataforma de English (Richmond)')],
@@ -40,8 +43,8 @@ export const MATERIALES = {
   CN: () => [cuaderno('Cuaderno cuadriculado de 100 hojas')],
   EAR: () => [cuaderno('Cuaderno rayado de 100 hojas (mitad Religión)')],
   SOCIAL: (n) => [cuaderno('Cuaderno rayado de 100 hojas'), libro(`Go Social ${n}`)],
-  H_D: () => [libro('Cartilla de Garden'), cuaderno('Cuaderno cuadriculado de 50 hojas')],
-  H_M: () => [libro('Cartilla de Garden'), cuaderno('Cuaderno cuadriculado de 50 hojas')],
+  H_D: () => [libro('Cartilla Garden'), cuaderno('Cuaderno cuadriculado de 50 hojas')],
+  H_M: () => [libro('Cartilla Garden'), cuaderno('Cuaderno cuadriculado de 50 hojas')],
 
   // ── Bachillerato ──
   B_SOC: () => [cuaderno('Cuaderno rayado de 100 hojas')],
@@ -74,6 +77,8 @@ export const MATERIALES = {
   ],
   // Exam Preparation usa lo mismo de English
   B_EP: (n) => MATERIALES.B_ING_M(n),
+  B_WRIT_M: () => [cuaderno('Mismo cuaderno de English')],
+  B_WRIT_G: () => [cuaderno('Mismo cuaderno de English')],
   B_R_M: () => [plataforma('Plataforma de English (Richmond)')],
   B_R_LA: () => [plataforma('Plataforma de English (Richmond)')],
   B_FIN: () => [plataforma('Plataforma FinFluent')],
@@ -82,7 +87,7 @@ export const MATERIALES = {
     cuaderno(n === 10 ? 'Cuaderno cuadriculado de 100 hojas' : n === 11 ? 'Cuaderno rayado de 100 hojas' : 'Cuaderno cuadriculado de 50 hojas'),
   ],
   B_GARDEN: (n) => [
-    libro('Cartilla de Garden'),
+    libro('Cartilla Garden'),
     cuaderno(n >= 10 ? 'Cuaderno cuadriculado de 100 hojas' : 'Cuaderno cuadriculado de 50 hojas'),
   ],
   B_DANZ: () => [],

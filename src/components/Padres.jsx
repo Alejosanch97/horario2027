@@ -87,8 +87,8 @@ export default function VistaPadres() {
             <h2>{GRADO[g].nombre}</h2>
           </div>
           <dl className="datos">
-            <div><dt>Descanso</dt><dd>{rango(FRANJA[grupo.descanso])}</dd></div>
-            <div><dt>Almuerzo</dt><dd>{rango(FRANJA[grupo.almuerzo])}</dd></div>
+            <div><dt>Break</dt><dd>{rango(FRANJA[grupo.descanso])}</dd></div>
+            <div><dt>Lunch</dt><dd>{rango(FRANJA[grupo.almuerzo])}</dd></div>
             <div><dt>Salida</dt><dd>{franjaDe(grupo, 'f10').fin}</dd></div>
           </dl>
         </header>

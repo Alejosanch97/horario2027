@@ -87,8 +87,8 @@ export function HorarioGrado({ gradoId }) {
       <tbody>
         {filas.map((fila, i) => {
           if (fila.tipo === 'descanso')
-            return <FilaPausa key={i} fila={fila} texto="Descanso" sub="Patio principal" />
-          if (fila.tipo === 'almuerzo') return <FilaPausa key={i} fila={fila} texto="Almuerzo" />
+            return <FilaPausa key={i} fila={fila} texto="Break" sub="Main playground" />
+          if (fila.tipo === 'almuerzo') return <FilaPausa key={i} fila={fila} texto="Lunch" />
           return (
             <tr key={i} className={fila.nota ? 'otro-descansa' : ''}>
               <Hora fila={fila} />
@@ -120,7 +120,7 @@ export function HorarioGrado({ gradoId }) {
 
 const VACIO = {
   break: { cls: 'break', txt: 'Break' },
-  almuerzo: { cls: 'almuerzo-doc', txt: 'Almuerzo' },
+  almuerzo: { cls: 'almuerzo-doc', txt: 'Lunch' },
   disponible: { cls: 'libre', txt: 'Hora disponible' },
 }
 

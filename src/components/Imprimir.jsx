@@ -45,8 +45,8 @@ export function HojaGrado({ id }) {
       titulo={GRADO[id].nombre}
       datos={[
         ['Lecciones', sesionesDeGrado(id).length],
-        ['Descanso', rango(FRANJA[grupo.descanso])],
-        ['Almuerzo', rango(FRANJA[grupo.almuerzo])],
+        ['Break', rango(FRANJA[grupo.descanso])],
+        ['Lunch', rango(FRANJA[grupo.almuerzo])],
         ['Salida', franjaDe(grupo, 'f10').fin],
       ]}
       pie={
@@ -123,7 +123,7 @@ function HojaSabana({ sec }) {
       seccion={SECCION[sec].nombre}
       etiqueta="General"
       titulo={`Sábana de ${SECCION[sec].nombre.toLowerCase()}`}
-      datos={grupos.map((g) => [`Descanso ${g.nombre}`, rango(FRANJA[g.descanso])])}
+      datos={grupos.map((g) => [`Break ${g.nombre}`, rango(FRANJA[g.descanso])])}
       pie={
         <ul className="leyenda leyenda-c">
           {docentesDeSeccion(sec).map((id) => (
@@ -144,7 +144,7 @@ export function Mini({ item }) {
     const g = grupoDe(item.id)
     etq = `${SECCION[GRADO[item.id].seccion].nombre} · Grado`
     titulo = GRADO[item.id].nombre
-    sub = `Descanso ${rango(FRANJA[g.descanso])} · Almuerzo ${rango(FRANJA[g.almuerzo])} · Salida ${franjaDe(g, 'f10').fin}`
+    sub = `Break ${rango(FRANJA[g.descanso])} · Lunch ${rango(FRANJA[g.almuerzo])} · Salida ${franjaDe(g, 'f10').fin}`
     tabla = <HorarioGrado gradoId={item.id} />
   } else if (item.k === 'doc') {
     const r = resumenDocente(item.id)

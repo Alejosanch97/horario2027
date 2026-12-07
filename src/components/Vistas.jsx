@@ -73,8 +73,8 @@ export function VistaGrados() {
         </div>
         <dl className="datos">
           <div><dt>Lecciones</dt><dd>{sesionesDeGrado(g).length}</dd></div>
-          <div><dt>Descanso</dt><dd>{rango(FRANJA[grupo.descanso])}</dd></div>
-          <div><dt>Almuerzo</dt><dd>{rango(FRANJA[grupo.almuerzo])}</dd></div>
+          <div><dt>Break</dt><dd>{rango(FRANJA[grupo.descanso])}</dd></div>
+          <div><dt>Lunch</dt><dd>{rango(FRANJA[grupo.almuerzo])}</dd></div>
           <div><dt>Salida</dt><dd>{franjaDe(grupo, 'f10').fin}</dd></div>
         </dl>
       </header>
@@ -370,7 +370,7 @@ export function VistaGeneral() {
         </div>
         <dl className="datos">
           {gruposDeSeccion(sec).map((g) => (
-            <div key={g.id}><dt>Descanso {g.nombre}</dt><dd>{rango(FRANJA[g.descanso])}</dd></div>
+            <div key={g.id}><dt>Break {g.nombre}</dt><dd>{rango(FRANJA[g.descanso])}</dd></div>
           ))}
         </dl>
       </header>
