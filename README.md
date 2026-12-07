@@ -24,6 +24,9 @@ Todo está en `src/data/horario.js`:
 ## Espacios
 En **Por docente → Espacios** están la **Sala de sistemas** (Tecnología, Robótica, Digital House y Richmond Platform) y **Tablets** (Progrentis y Financial Education). Se configuran en `RECURSOS`; si dos clases caen a la vez en la sala, Richmond tiene prioridad y la otra se dicta en su salón.
 
+## Materiales (cuaderno, libro, plataforma)
+Se editan en `src/data/materiales.js`. Cada materia recibe el número del grado, así `Go Social ${n}` da Go Social 1, 2, 3… y Prime Math usa `n + 1`. Aparecen debajo de cada materia en el horario de grado y en la hoja carta de las familias.
+
 ## Reglas
 - Ed. Física, Disciplina Físico Mental y Danzas usan patio. Si caen en un descanso → **cancha**, el descanso queda en el **patio principal**.
 - Un docente sin clase en el descanso de su sección tiene **break**; el resto son **horas disponibles**.

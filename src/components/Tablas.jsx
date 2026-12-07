@@ -1,7 +1,7 @@
 import { DIAS, MATERIAS, DOCENTES, RECURSOS } from '../data/horario.js'
 import {
   filasDeGrado, filasDeDocente, filasDeRecurso, sesionesDeGrado, sesionesDeDocente, vacioDocente,
-  usoRecurso, desplazadas, indexar, bloques, tinta, espacioPatio, GRADO,
+  usoRecurso, desplazadas, materialesDe, indexar, bloques, tinta, espacioPatio, GRADO,
 } from '../lib/horario.js'
 
 const PatioIcono = () => (
@@ -56,6 +56,19 @@ const Tag = ({ fid }) => (
   <span className="clase-tag"><PatioIcono /> {espacioPatio(fid)}</span>
 )
 
+/** Cuaderno · libro · plataforma debajo de la materia (vista de grado) */
+export function Materiales({ codigo, gradoId }) {
+  const lista = materialesDe(codigo, gradoId)
+  if (!lista.length) return null
+  return (
+    <span className="clase-mat">
+      {lista.map((m, i) => (
+        <span key={i} className={`mat mat-${m.tipo}`}>{m.texto}</span>
+      ))}
+    </span>
+  )
+}
+
 const TagSalon = () => (
   <span className="clase-tag tag-salon">En el salón</span>
 )
@@ -89,6 +102,7 @@ export function HorarioGrado({ gradoId }) {
                   <td key={d.id} rowSpan={sp.span}>
                     <div className="clase" style={{ '--c': m.color, '--t': tinta(m.color) }}>
                       <span className="clase-m">{m.corto}</span>
+                      <Materiales codigo={s.materia} gradoId={gradoId} />
                       {m.patio && <Tag fid={fila.franja.id} />}
                       {desplazadas().has(s.id) && <TagSalon />}
                       {sp.span > 1 && <span className="clase-x">×{sp.span}</span>}

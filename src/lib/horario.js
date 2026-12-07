@@ -1,6 +1,7 @@
 import {
   HORARIO, MATERIAS, DOCENTES, GRADOS, DIAS, FRANJAS, GRUPOS, ESPACIOS, SECCIONES, RECURSOS,
 } from '../data/horario.js'
+import { MATERIALES } from '../data/materiales.js'
 
 export const FRANJA = Object.fromEntries(FRANJAS.map((f) => [f.id, f]))
 export const GRADO = Object.fromEntries(GRADOS.map((g) => [g.id, g]))
@@ -14,6 +15,12 @@ export const grupoDe = (gradoId) =>
 
 /** Inicio y fin de una franja para un grupo (la última de bachillerato dura 60 min). */
 export const franjaDe = (grupo, fid) => ({ ...FRANJA[fid], fin: grupo?.fin?.[fid] || FRANJA[fid].fin })
+
+/** Número del grado (1 … 11). */
+export const numeroGrado = (gradoId) => GRADOS.findIndex((g) => g.id === gradoId) + 1
+
+/** Cuaderno, libro y plataforma de una materia en un grado. */
+export const materialesDe = (codigo, gradoId) => MATERIALES[codigo]?.(numeroGrado(gradoId)) || []
 
 export const rango = (f) => `${f.inicio} – ${f.fin}`
 

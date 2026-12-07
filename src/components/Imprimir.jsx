@@ -6,6 +6,7 @@ import {
 import { HorarioGrado, HorarioDocente, HorarioRecurso } from './Tablas.jsx'
 import { LeyendaGrado, Sabana, docentesDeSeccion } from './Vistas.jsx'
 import Escudo from './Escudo.jsx'
+import { NOTAS } from '../data/materiales.js'
 
 function Hoja({ seccion, titulo, sub, color, etiqueta, datos, children, pie }) {
   return (
@@ -48,7 +49,12 @@ export function HojaGrado({ id }) {
         ['Almuerzo', rango(FRANJA[grupo.almuerzo])],
         ['Salida', franjaDe(grupo, 'f10').fin],
       ]}
-      pie={<LeyendaGrado gradoId={id} compacta />}
+      pie={
+        <>
+          {NOTAS[GRADO[id].seccion] && <p className="hoja-notamat"><strong>Nota:</strong> {NOTAS[GRADO[id].seccion]}</p>}
+          <LeyendaGrado gradoId={id} compacta />
+        </>
+      }
     >
       <HorarioGrado gradoId={id} />
     </Hoja>

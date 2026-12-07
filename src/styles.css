@@ -179,6 +179,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
   margin-top: 3px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
   padding: 1px 6px; border-radius: 999px; background: rgba(255,255,255,.45); color: #1b1f2a;
 }
+.clase-mat { display: block; margin-top: 2px; font-size: 10.5px; line-height: 1.25; font-weight: 500; opacity: .92; }
+.clase-mat .mat + .mat::before { content: ' · '; opacity: .6; }
+.clase-mat .mat-libro { font-weight: 700; text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+.hoja .clase-mat { font-size: 8.4px; line-height: 1.2; margin-top: 1px; }
+.hoja .horario-docente .hora-nota { display: none; }
+.hoja .horario-docente .clase-doc { flex-direction: row; flex-wrap: wrap; align-items: baseline; align-content: center; gap: 0 4px; }
+.hoja .horario-docente .clase-doc .clase-tag, .hoja .horario-docente .clase-doc .clase-d { flex-basis: auto; }
+.hoja-notamat { margin: 0 0 6px; font-size: 10.5px; color: var(--ink); }
+.mini .clase-mat { display: none; }
 .clase-tag.tag-salon { background: #fffbf3; color: var(--bad); box-shadow: inset 0 0 0 1.5px var(--bad); }
 .clase-x { position: absolute; top: 5px; right: 7px; font-family: var(--f-mono); font-size: 10px; opacity: .7; }
 .es-apoyo {
@@ -337,8 +346,8 @@ tr.otro-descansa .hora { background: linear-gradient(90deg, rgba(184,80,46,.08),
 .hoja .horario thead th { font-size: 13px; padding: 5px 4px; }
 .hoja .esquina { width: 78px; }
 .hoja .horario td { height: 46px; }
-.hoja .horario-docente td { height: 40px; }
-.hoja .horario-docente .clase { min-height: 40px; }
+.hoja .horario-docente td { height: 37px; }
+.hoja .horario-docente .clase { min-height: 37px; }
 .hoja .clase { min-height: 44px; padding: 4px 7px; border-radius: 6px; }
 .hoja .clase-m { font-size: 12.5px; }
 .hoja .clase-d { font-size: 10px; }
