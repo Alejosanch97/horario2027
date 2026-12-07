@@ -43,8 +43,8 @@ export const MATERIALES = {
   CN: () => [cuaderno('Cuaderno cuadriculado de 100 hojas')],
   EAR: () => [cuaderno('Cuaderno rayado de 100 hojas (mitad Religión)')],
   SOCIAL: (n) => [cuaderno('Cuaderno rayado de 100 hojas'), libro(`Go Social ${n}`)],
-  H_D: () => [libro('Cartilla Garden'), cuaderno('Cuaderno cuadriculado de 50 hojas')],
-  H_M: () => [libro('Cartilla Garden'), cuaderno('Cuaderno cuadriculado de 50 hojas')],
+  H_D: () => [libro('Cartilla Garden'), cuaderno('Cuaderno cuadriculado de 50 hojas (el del año pasado)')],
+  H_M: () => [libro('Cartilla Garden'), cuaderno('Cuaderno cuadriculado de 50 hojas (el del año pasado)')],
 
   // ── Bachillerato ──
   B_SOC: () => [cuaderno('Cuaderno rayado de 100 hojas')],
@@ -60,7 +60,7 @@ export const MATERIALES = {
   B_FIS: () => [cuaderno('Cuaderno cuadriculado de 100 hojas')],
   B_BIO: () => [cuaderno('Cuaderno cuadriculado de 100 hojas')],
   B_SCI: (n) => (n === 11 ? [] : [cuaderno('Cuaderno cuadriculado de 50 hojas')]),
-  B_ROB: () => [plataforma('Programa de Robótica Santillana')],
+  B_ROB: () => [plataforma('Santillana Robotics Program')],
   B_DH: (n) => [
     ...(n === 11 ? [cuaderno('Cuaderno cuadriculado de 100 hojas')] : []),
     plataforma('Programa Digital House Santillana'),
@@ -88,7 +88,7 @@ export const MATERIALES = {
   ],
   B_GARDEN: (n) => [
     libro('Cartilla Garden'),
-    cuaderno(n >= 10 ? 'Cuaderno cuadriculado de 100 hojas' : 'Cuaderno cuadriculado de 50 hojas'),
+    cuaderno(n >= 10 ? 'Cuaderno cuadriculado de 100 hojas (el del año pasado)' : 'Cuaderno cuadriculado de 50 hojas (el del año pasado)'),
   ],
   B_DANZ: () => [],
   B_EF: () => [otro('Actividad física')],
